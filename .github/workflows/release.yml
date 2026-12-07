@@ -16,24 +16,20 @@ env:
 
 jobs:
   build:
-    name: ${{ matrix.rid }}
+    name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: windows-latest
-            rid: win-x64
-            archive: MdReader-win-x64.zip
+            name: win-x64
           - os: ubuntu-latest
-            rid: linux-x64
-            archive: MdReader-linux-x64.tar.gz
+            name: linux-x64
+          # Both Mac architectures are published on one runner: a second macOS leg would queue
+          # for a runner of its own and is cancelled if that runner does not free up quickly.
           - os: macos-latest
-            rid: osx-arm64
-            archive: MdReader-osx-arm64.tar.gz
-          - os: macos-latest
-            rid: osx-x64
-            archive: MdReader-osx-x64.tar.gz
+            name: macos
 
     steps:
       - uses: actions/checkout@v4
@@ -52,49 +48,33 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - name: Publish
+      - name: Publish (Windows)
+        if: runner.os == 'Windows'
         run: >
           dotnet publish MdReader.csproj
           -c Release
-          -r ${{ matrix.rid }}
+          -r win-x64
           --self-contained true
-          -o out/${{ matrix.rid }}
+          -o out/win-x64
 
       - name: Archive (Windows)
         if: runner.os == 'Windows'
-        run: Compress-Archive -Path out/${{ matrix.rid }}/* -DestinationPath ${{ matrix.archive }}
+        run: Compress-Archive -Path out/win-x64/* -DestinationPath MdReader-win-x64.zip
 
-      # macOS gets a proper .app bundle: without Info.plist the system cannot offer MD Reader
-      # as the opener of Markdown files.
-      - name: Bundle (macOS)
-        if: runner.os == 'macOS'
-        run: |
-          app=MdReader.app
-          mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-          cp -R out/${{ matrix.rid }}/. "$app/Contents/MacOS/"
-          sed "s/__VERSION__/${{ steps.version.outputs.version }}/g" Packaging/Info.plist > "$app/Contents/Info.plist"
-          chmod +x "$app/Contents/MacOS/MdReader"
-          tar -czf ${{ matrix.archive }} "$app"
-
-      # A disk image is the usual way to install an app on macOS: open it and drag the bundle
-      # onto the Applications shortcut next to it.
-      - name: Disk image (macOS)
-        if: runner.os == 'macOS'
-        run: |
-          set -euo pipefail
-          dmg="MdReader-${{ matrix.rid }}.dmg"
-          rm -rf dmgroot "$dmg"
-          mkdir -p dmgroot
-          cp -R MdReader.app dmgroot/
-          ln -s /Applications dmgroot/Applications
-          hdiutil create -volname "MD Reader" -srcfolder dmgroot -ov -format UDZO "$dmg"
-          hdiutil verify "$dmg"
+      - name: Publish (Linux)
+        if: runner.os == 'Linux'
+        run: >
+          dotnet publish MdReader.csproj
+          -c Release
+          -r linux-x64
+          --self-contained true
+          -o out/linux-x64
 
       - name: Archive (Linux)
         if: runner.os == 'Linux'
         run: |
-          cp Packaging/mdreader.desktop out/${{ matrix.rid }}/mdreader.desktop
-          tar -czf ${{ matrix.archive }} -C out/${{ matrix.rid }} .
+          cp Packaging/mdreader.desktop out/linux-x64/mdreader.desktop
+          tar -czf MdReader-linux-x64.tar.gz -C out/linux-x64 .
 
       # Debian package for the Linux build: the published files live in /opt/mdreader, a tiny
       # wrapper on PATH starts them, and the desktop entry plus icon make MD Reader appear in
@@ -109,7 +89,7 @@ jobs:
           mkdir -p "$pkg/DEBIAN" "$pkg/opt/mdreader" "$pkg/usr/bin" \
                    "$pkg/usr/share/applications" \
                    "$pkg/usr/share/icons/hicolor/256x256/apps"
-          cp -R out/${{ matrix.rid }}/. "$pkg/opt/mdreader/"
+          cp -R out/linux-x64/. "$pkg/opt/mdreader/"
           rm -f "$pkg/opt/mdreader/mdreader.desktop"
 
           printf '%s\n' '#!/bin/sh' 'exec /opt/mdreader/MdReader "$@"' > "$pkg/usr/bin/mdreader"
@@ -142,14 +122,47 @@ jobs:
           dpkg-deb --build --root-owner-group "$pkg" "mdreader_${version}_amd64.deb"
           dpkg-deb --info "mdreader_${version}_amd64.deb"
 
+      # Each architecture gets a proper .app bundle (without Info.plist the system cannot offer
+      # MD Reader as the opener of Markdown files) plus a disk image, which is how apps are
+      # installed on macOS: open it and drag the bundle onto the Applications shortcut.
+      - name: Bundle and disk image (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${{ steps.version.outputs.version }}"
+          for rid in osx-arm64 osx-x64; do
+            dotnet publish MdReader.csproj -c Release -r "$rid" --self-contained true -o "out/$rid"
+
+            app=MdReader.app
+            rm -rf "$app"
+            mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+            cp -R "out/$rid/." "$app/Contents/MacOS/"
+            sed "s/__VERSION__/$version/g" Packaging/Info.plist > "$app/Contents/Info.plist"
+            chmod +x "$app/Contents/MacOS/MdReader"
+            tar -czf "MdReader-$rid.tar.gz" "$app"
+
+            dmg="MdReader-$rid.dmg"
+            rm -rf dmgroot "$dmg"
+            mkdir -p dmgroot
+            cp -R "$app" dmgroot/
+            ln -s /Applications dmgroot/Applications
+            hdiutil create -volname "MD Reader" -srcfolder dmgroot -ov -format UDZO "$dmg"
+            hdiutil verify "$dmg"
+          done
+
       - uses: actions/upload-artifact@v4
         with:
-          name: MdReader-${{ matrix.rid }}
-          path: ${{ matrix.archive }}
+          name: MdReader-${{ matrix.name }}
+          path: |
+            MdReader-*.zip
+            MdReader-*.tar.gz
+            MdReader-*.dmg
+            mdreader_*_amd64.deb
           if-no-files-found: error
 
-      - name: Attach to release
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Attach Windows build to release
+        if: startsWith(github.ref, 'refs/tags/') && runner.os == 'Windows'
         uses: softprops/action-gh-release@v2
         with:
           name: MD Reader ${{ steps.version.outputs.version }}
@@ -165,20 +178,26 @@ jobs:
             **مک:** `MdReader-osx-arm64.dmg` (Apple Silicon) یا `MdReader-osx-x64.dmg` (Intel) را باز کنید و `MdReader.app` را به پوشه‌ی Applications بکشید. آرشیوهای `.tar.gz` هم همان بسته را بدون تصویر دیسک دارند.
 
             **اندروید:** فایل `com.smrmoosavi.mdreader-Signed.apk` روی گوشی اندروید ۷ (API 24) و بالاتر نصب می‌شود؛ برای نصب باید «نصب از منابع نامشخص» را برای مرورگر یا فایل‌منیجر اجازه بدهید.
-          files: ${{ matrix.archive }}
+          files: MdReader-win-x64.zip
           generate_release_notes: true
 
-      - name: Attach .deb to release
+      - name: Attach Linux build to release
         if: startsWith(github.ref, 'refs/tags/') && runner.os == 'Linux'
         uses: softprops/action-gh-release@v2
         with:
-          files: mdreader_${{ steps.version.outputs.version }}_amd64.deb
+          files: |
+            MdReader-linux-x64.tar.gz
+            mdreader_${{ steps.version.outputs.version }}_amd64.deb
 
-      - name: Attach .dmg to release
+      - name: Attach macOS builds to release
         if: startsWith(github.ref, 'refs/tags/') && runner.os == 'macOS'
         uses: softprops/action-gh-release@v2
         with:
-          files: MdReader-${{ matrix.rid }}.dmg
+          files: |
+            MdReader-osx-arm64.tar.gz
+            MdReader-osx-x64.tar.gz
+            MdReader-osx-arm64.dmg
+            MdReader-osx-x64.dmg
 
   android:
     name: android-apk
@@ -227,6 +246,9 @@ jobs:
   installer:
     name: windows-installer
     needs: build
+    # The Windows archive exists as soon as the Windows leg is done; a cancelled macOS leg must
+    # not take the installer (and its release asset) down with it.
+    if: ${{ !cancelled() }}
     runs-on: windows-latest
 
     steps:
