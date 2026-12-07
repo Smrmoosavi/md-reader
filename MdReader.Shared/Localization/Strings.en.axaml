@@ -146,4 +146,9 @@
     <sys:String x:Key="FolderPickerTitle">Choose the notes folder</sys:String>
     <sys:String x:Key="LinkedMissing">The linked file was not found: {0}</sys:String>
 
+    <!-- Updates -->
+    <sys:String x:Key="UpdateAvailable">Version {0} is available</sys:String>
+    <sys:String x:Key="UpdateOpenTip">Open the release page on GitHub</sys:String>
+    <sys:String x:Key="UpdateDismiss">Dismiss this notice</sys:String>
+
 </ResourceDictionary>

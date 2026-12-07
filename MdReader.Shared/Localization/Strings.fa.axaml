@@ -146,4 +146,9 @@
     <sys:String x:Key="FolderPickerTitle">انتخاب پوشه‌ی یادداشت‌ها</sys:String>
     <sys:String x:Key="LinkedMissing">فایل پیوندشده پیدا نشد: {0}</sys:String>
 
+    <!-- Updates -->
+    <sys:String x:Key="UpdateAvailable">نسخهٔ {0} منتشر شده است</sys:String>
+    <sys:String x:Key="UpdateOpenTip">دیدن صفحهٔ انتشار در گیت‌هاب</sys:String>
+    <sys:String x:Key="UpdateDismiss">بستن این اطلاع‌رسانی</sys:String>
+
 </ResourceDictionary>

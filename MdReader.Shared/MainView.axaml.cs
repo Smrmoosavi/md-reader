@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -205,6 +206,9 @@ public partial class MainView : UserControl
     private bool _updatingPosition;
     private bool _focusMode;
     private bool _remoteLibraryRestored;
+    private bool _updateChecked;
+    private string? _updateTag;
+    private Uri? _updatePage;
 
     private string _searchQuery = string.Empty;
     private int _matchIndex;
@@ -280,8 +284,13 @@ public partial class MainView : UserControl
         ConsumeExternalOpen();
 
         // A folder that lives behind a storage URI can only be reopened once the view has a top
-        // level to ask for its storage provider.
-        AttachedToVisualTree += (_, _) => _ = RestoreRemoteLibraryAsync();
+        // level to ask for its storage provider. The release check needs no top level, but it
+        // belongs here so it starts after the window is up and never competes with opening a file.
+        AttachedToVisualTree += (_, _) =>
+        {
+            _ = RestoreRemoteLibraryAsync();
+            _ = CheckForUpdateAsync();
+        };
     }
 
     /// <summary>Raised when the open document changes; the desktop window uses it for its title bar.</summary>
@@ -3077,10 +3086,70 @@ public partial class MainView : UserControl
             }
         });
 
+    /// <summary>Asks GitHub once per run whether a newer release exists and offers it in the
+    /// status bar. A failed check (offline, rate limit) leaves the reader exactly as it was.</summary>
+    private async Task CheckForUpdateAsync()
+    {
+        if (_updateChecked)
+        {
+            return;
+        }
+
+        _updateChecked = true;
+
+        if (await UpdateChecker.FindLatestAsync(AppVersion) is not { } release)
+        {
+            return;
+        }
+
+        _updateTag = release.Tag;
+        _updatePage = release.Page;
+        UpdateButton.Content = Lang.F("UpdateAvailable", release.Tag);
+        UpdateNotice.IsVisible = true;
+    }
+
+    private async void UpdateButton_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_updatePage is not { } page)
+        {
+            return;
+        }
+
+        // Launcher opens the browser on Android; the desktop shell is the fallback.
+        try
+        {
+            if (TopLevel.GetTopLevel(this)?.Launcher is { } launcher)
+            {
+                await launcher.LaunchUriAsync(page);
+                return;
+            }
+        }
+        catch (Exception)
+        {
+            // Fall through to the desktop shell.
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(page.AbsoluteUri) { UseShellExecute = true });
+        }
+        catch (Exception)
+        {
+            // Opening the release page is best-effort.
+        }
+    }
+
+    private void UpdateDismiss_Click(object? sender, RoutedEventArgs e) => UpdateNotice.IsVisible = false;
+
     private void ApplyLanguage()
     {
         ApplyUiDirection();
         LoadChoices();
+
+        if (_updateTag is { Length: > 0 } updateTag)
+        {
+            UpdateButton.Content = Lang.F("UpdateAvailable", updateTag);
+        }
 
         // Strings inside the toolbar are DynamicResources and follow automatically; the document
         // and the status bar are built in code, so they are rebuilt.

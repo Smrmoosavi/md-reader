@@ -521,6 +521,27 @@
                                Foreground="{DynamicResource AppTextMuted}"
                                VerticalAlignment="Center" />
                 </StackPanel>
+                <!-- A newer release, found at start-up: the status bar keeps a quiet link to it. -->
+                <StackPanel x:Name="UpdateNotice"
+                            DockPanel.Dock="Right"
+                            Orientation="Horizontal"
+                            Spacing="2"
+                            VerticalAlignment="Center"
+                            IsVisible="False">
+                    <Button x:Name="UpdateButton"
+                            Classes="tabclose"
+                            FontSize="12"
+                            Padding="4,0"
+                            Foreground="{DynamicResource AppLink}"
+                            Click="UpdateButton_Click"
+                            ToolTip.Tip="{DynamicResource UpdateOpenTip}"
+                            AutomationProperties.Name="{DynamicResource UpdateOpenTip}" />
+                    <Button Classes="tabclose"
+                            Content="✕"
+                            Click="UpdateDismiss_Click"
+                            ToolTip.Tip="{DynamicResource UpdateDismiss}"
+                            AutomationProperties.Name="{DynamicResource UpdateDismiss}" />
+                </StackPanel>
                 <TextBlock x:Name="FileText"
                            Text="{DynamicResource NoFile}"
                            TextAlignment="Start"
