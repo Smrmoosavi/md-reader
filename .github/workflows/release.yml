@@ -76,11 +76,71 @@ jobs:
           chmod +x "$app/Contents/MacOS/MdReader"
           tar -czf ${{ matrix.archive }} "$app"
 
+      # A disk image is the usual way to install an app on macOS: open it and drag the bundle
+      # onto the Applications shortcut next to it.
+      - name: Disk image (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          set -euo pipefail
+          dmg="MdReader-${{ matrix.rid }}.dmg"
+          rm -rf dmgroot "$dmg"
+          mkdir -p dmgroot
+          cp -R MdReader.app dmgroot/
+          ln -s /Applications dmgroot/Applications
+          hdiutil create -volname "MD Reader" -srcfolder dmgroot -ov -format UDZO "$dmg"
+          hdiutil verify "$dmg"
+
       - name: Archive (Linux)
         if: runner.os == 'Linux'
         run: |
           cp Packaging/mdreader.desktop out/${{ matrix.rid }}/mdreader.desktop
           tar -czf ${{ matrix.archive }} -C out/${{ matrix.rid }} .
+
+      # Debian package for the Linux build: the published files live in /opt/mdreader, a tiny
+      # wrapper on PATH starts them, and the desktop entry plus icon make MD Reader appear in
+      # the application menu and as a handler for .md files.
+      - name: Package .deb (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          version="${{ steps.version.outputs.version }}"
+          pkg=debroot
+          rm -rf "$pkg" mdreader_*.deb
+          mkdir -p "$pkg/DEBIAN" "$pkg/opt/mdreader" "$pkg/usr/bin" \
+                   "$pkg/usr/share/applications" \
+                   "$pkg/usr/share/icons/hicolor/256x256/apps"
+          cp -R out/${{ matrix.rid }}/. "$pkg/opt/mdreader/"
+          rm -f "$pkg/opt/mdreader/mdreader.desktop"
+
+          printf '%s\n' '#!/bin/sh' 'exec /opt/mdreader/MdReader "$@"' > "$pkg/usr/bin/mdreader"
+          chmod 755 "$pkg/usr/bin/mdreader"
+
+          sed -e 's|^Exec=.*|Exec=/usr/bin/mdreader %f|' \
+              -e '/^Categories=/a Icon=mdreader' \
+              Packaging/mdreader.desktop > "$pkg/usr/share/applications/mdreader.desktop"
+          chmod 644 "$pkg/usr/share/applications/mdreader.desktop"
+
+          install -m 644 MdReader.Shared/assets/MdReader.png \
+            "$pkg/usr/share/icons/hicolor/256x256/apps/mdreader.png"
+
+          {
+            echo "Package: mdreader"
+            echo "Version: $version"
+            echo "Section: utils"
+            echo "Priority: optional"
+            echo "Architecture: amd64"
+            echo "Maintainer: Smrmoosavi <smrmoosavi@users.noreply.github.com>"
+            echo "Installed-Size: $(du -sk "$pkg/opt/mdreader" | cut -f1)"
+            echo "Depends: libx11-6, libice6, libsm6, libfontconfig1, libfreetype6, libgl1, libxrandr2, libxi6, libxcursor1, libxext6"
+            echo "Homepage: https://github.com/Smrmoosavi/md-reader"
+            echo "Description: Markdown reader with Persian and right-to-left support"
+            echo " MD Reader opens a Markdown file as a clean, readable page or edits it in"
+            echo " place, ships the Vazirmatn font, follows the document direction and keeps"
+            echo " bookmarks, library and settings between runs."
+          } > "$pkg/DEBIAN/control"
+
+          dpkg-deb --build --root-owner-group "$pkg" "mdreader_${version}_amd64.deb"
+          dpkg-deb --info "mdreader_${version}_amd64.deb"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -100,9 +160,25 @@ jobs:
 
             **ویندوز:** `MdReaderSetup.exe` برنامه را نصب می‌کند و فایل‌های `.md` را به آن نسبت می‌دهد (بدون نیاز به دسترسی ادمین). فایل `MdReader-win-x64.zip` نسخه‌ی بدون نصب است.
 
+            **لینوکس:** `mdreader_${{ steps.version.outputs.version }}_amd64.deb` با `sudo apt install ./mdreader_${{ steps.version.outputs.version }}_amd64.deb` نصب می‌شود و برنامه در منوی برنامه‌ها و به‌عنوان بازکننده‌ی `.md` ظاهر می‌شود. فایل `MdReader-linux-x64.tar.gz` نسخه‌ی قابل‌حمل بدون نصب است.
+
+            **مک:** `MdReader-osx-arm64.dmg` (Apple Silicon) یا `MdReader-osx-x64.dmg` (Intel) را باز کنید و `MdReader.app` را به پوشه‌ی Applications بکشید. آرشیوهای `.tar.gz` هم همان بسته را بدون تصویر دیسک دارند.
+
             **اندروید:** فایل `com.smrmoosavi.mdreader-Signed.apk` روی گوشی اندروید ۷ (API 24) و بالاتر نصب می‌شود؛ برای نصب باید «نصب از منابع نامشخص» را برای مرورگر یا فایل‌منیجر اجازه بدهید.
           files: ${{ matrix.archive }}
           generate_release_notes: true
+
+      - name: Attach .deb to release
+        if: startsWith(github.ref, 'refs/tags/') && runner.os == 'Linux'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: mdreader_${{ steps.version.outputs.version }}_amd64.deb
+
+      - name: Attach .dmg to release
+        if: startsWith(github.ref, 'refs/tags/') && runner.os == 'macOS'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: MdReader-${{ matrix.rid }}.dmg
 
   android:
     name: android-apk

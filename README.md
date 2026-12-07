@@ -204,12 +204,17 @@ git push origin v1.0.0
 
 - `MdReaderSetup.exe` — برنامه‌ی نصب ویندوز (از نسخه‌ی win-x64 ساخته می‌شود)
 - `MdReader-win-x64.zip`
+- `mdreader_<version>_amd64.deb` — بسته‌ی Debian/Ubuntu (نصب با `sudo apt install ./mdreader_<version>_amd64.deb`؛ برنامه در منوی برنامه‌ها و بازکننده‌ی `.md` ثبت می‌شود)
 - `MdReader-linux-x64.tar.gz`
+- `MdReader-osx-arm64.dmg` (مک با پردازنده‌ی Apple Silicon؛ باز کنید و `MdReader.app` را به Applications بکشید)
+- `MdReader-osx-x64.dmg` (مک با پردازنده‌ی Intel)
 - `MdReader-osx-arm64.tar.gz` (مک با پردازنده‌ی Apple Silicon؛ شامل `MdReader.app`)
 - `MdReader-osx-x64.tar.gz` (مک با پردازنده‌ی Intel؛ شامل `MdReader.app`)
 - `com.smrmoosavi.mdreader-Signed.apk` (اندروید؛ با کلید debug امضا شده و برای نصب دستی کافی است)
 
 این نسخه‌ها self-contained هستند و به نصب .NET روی سیستم مقصد نیازی ندارند. اجرای دستی هم از **Actions → Release → Run workflow** ممکن است (بدون ساخت Release، فقط artifact).
+
+بسته‌ی `.deb` در همان job لینوکس با `dpkg-deb` ساخته می‌شود: فایل‌های منتشرشده در `/opt/mdreader`، یک اسکریپت کوتاه در `/usr/bin/mdreader`، و فایل `.desktop` و آیکون در مسیرهای استاندارد. تصویر دیسک `.dmg` هم در jobهای مک با `hdiutil` از همان `MdReader.app` و یک میان‌بر به `Applications` ساخته می‌شود.
 
 APK اندروید در یک job جداگانه روی `ubuntu-latest` ساخته می‌شود: نصب ورک‌لود `android` + JDK 17 روی SDK 10، سپس `dotnet publish` با `AndroidPackageFormats=apk`.
 
