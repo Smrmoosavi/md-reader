@@ -1,0 +1,82 @@
+name: CI
+
+# Build every head on each push and pull request. The release workflow only runs on tags, so a
+# break (the Android job failed in 1.6.1) used to stay hidden until the tag was pushed.
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
+# A new push to the same branch replaces its unfinished run.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    name: desktop (Release)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build (Release)
+        run: dotnet build MdReader.csproj -c Release
+
+  android:
+    name: android (compile)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Avalonia 12's Android head targets net10.0-android, so this job needs the .NET 10 SDK,
+      # the android workload and a JDK - the same setup as the release job.
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android workload
+        run: dotnet workload install android
+
+      # Compile only: publishing and signing the APK stay in the release workflow.
+      - name: Build (Release)
+        run: dotnet build MdReader.Android/MdReader.Android.csproj -c Release -f net10.0-android
+
+  installer:
+    name: windows installer (compile)
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Installer/ is a WPF project targeting net10.0-windows.
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      # payload.zip is embedded only when it exists, so the installer compiles without the
+      # published app; the release workflow adds the real payload.
+      - name: Build (Release)
+        run: dotnet build Installer/Installer.csproj -c Release
