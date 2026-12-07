@@ -311,6 +311,7 @@ public partial class MainView : UserControl
             _settings.Direction = "rtl";
             SaveSettings();
             SelectChoice(DirectionCombo, "rtl");
+            ApplyUiDirection();
         }
 
         if (args.Any(a => a.Equals("--watch", StringComparison.OrdinalIgnoreCase)))
@@ -430,6 +431,9 @@ public partial class MainView : UserControl
 
         _settings.Direction = choice.Value;
         SaveSettings();
+
+        // The choice mirrors the whole view, not only the document.
+        ApplyUiDirection();
         Refresh(preserveScroll: true);
     }
 
@@ -634,8 +638,8 @@ public partial class MainView : UserControl
     }
 
     /// <summary>Fits the settings card into the current window: it sits just below the toolbar and
-    /// never covers the table of contents (or the side panels at its own edge), and it can never be
-    /// taller or wider than the space that is actually left.</summary>
+    /// keeps to the document column between the side panels whenever the window leaves room for it,
+    /// and it can never be taller or wider than the space that is actually left.</summary>
     private void UpdateSettingsPanelPlacement()
     {
         var width = Bounds.Width;
@@ -650,16 +654,20 @@ public partial class MainView : UserControl
         const double minWidth = 180;
         const double maxWidth = 300;
 
-        var onLeft = Lang.IsRtl;
-
-        var reserved = onLeft
-            ? (MarksPanel.IsVisible ? SidePanelWidth(MarksPanel) : 0) +
-              (LibraryPanel.IsVisible ? SidePanelWidth(LibraryPanel) : 0)
-            : OutlinePanel.IsVisible ? SidePanelWidth(OutlinePanel) : 0;
-
-        // On a phone the side panel can be wider than the window; the card keeps its minimum
-        // width and the side panel simply shows through underneath instead of being cut off.
-        reserved = Math.Clamp(reserved, 0, Math.Max(0, width - minWidth - gap));
+        // The card lives over the document column, so both edges are kept clear: Marks and Library
+        // share one side of the content row and the outline takes the other. Layout always runs
+        // left to right and a right-to-left page mirrors the finished page, so reserving both
+        // sides keeps the card off the panels whichever physical edge it ends up on, including
+        // when the two sides are not equally wide. The outline side stays exact (the card keeps to
+        // that edge and on screen); the Marks/Library side gives way only when the window cannot
+        // fit both, so a phone narrower than one panel still gets a usable card.
+        var rightPanels = Math.Min(
+            OutlinePanel.IsVisible ? SidePanelWidth(OutlinePanel) : 0,
+            Math.Max(0, width - minWidth - gap * 2));
+        var leftPanels = Math.Min(
+            (MarksPanel.IsVisible ? SidePanelWidth(MarksPanel) : 0)
+            + (LibraryPanel.IsVisible ? SidePanelWidth(LibraryPanel) : 0),
+            Math.Max(0, width - rightPanels - minWidth - gap * 2));
 
         var top = 8 + (ToolbarBorder.IsVisible ? ToolbarBorder.Bounds.Height : 0);
         if (DocTabs.IsVisible)
@@ -672,7 +680,7 @@ public partial class MainView : UserControl
             top += SearchBar.Bounds.Height;
         }
 
-        var panelWidth = Math.Clamp(Math.Min(maxWidth, width - reserved - gap), minWidth, maxWidth);
+        var panelWidth = Math.Clamp(width - leftPanels - rightPanels - gap * 2, minWidth, maxWidth);
         var panelHeight = Math.Max(90, height - top - gap);
 
         if (Math.Abs(SettingsPanel.Width - panelWidth) > 0.5)
@@ -685,9 +693,7 @@ public partial class MainView : UserControl
             SettingsPanel.MaxHeight = panelHeight;
         }
 
-        var margin = onLeft
-            ? new Thickness(reserved + gap, top, gap, gap)
-            : new Thickness(gap, top, reserved + gap, gap);
+        var margin = new Thickness(leftPanels + gap, top, rightPanels + gap, gap);
 
         if (SettingsPanel.Margin != margin)
         {
@@ -2314,7 +2320,9 @@ public partial class MainView : UserControl
     {
         if (_editing && _current != null)
         {
-            // The editor owns the buffer; the page is rebuilt when editing ends.
+            // The editor owns the buffer; the page is rebuilt when editing ends. Direction and
+            // font changes still have to reach the editor itself.
+            UpdateEditorLook();
             UpdateStatus();
             UpdateSearchStatus();
             return;
@@ -2518,13 +2526,7 @@ public partial class MainView : UserControl
         DocHost.Children.Clear();
         ProgressText.Text = string.Empty;
 
-        var rtl = _settings.Direction switch
-        {
-            "rtl" => true,
-            "ltr" => false,
-            _ => Lang.IsRtl,
-        };
-
+        var rtl = EffectiveUiRtl;
         var direction = rtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         var align = rtl ? TextAlignment.Right : TextAlignment.Left;
         var emptyTitle = _current?.EmptyTitle;
@@ -3013,24 +3015,35 @@ public partial class MainView : UserControl
         _ => 880,
     };
 
-    /// <summary>Mirrors the toolbar and the panels for the interface language.</summary>
+    /// <summary>Whether the view itself is mirrored: the direction preference wins, and
+    /// <c>auto</c> follows the interface language.</summary>
+    private bool EffectiveUiRtl => _settings.Direction switch
+    {
+        "rtl" => true,
+        "ltr" => false,
+        _ => Lang.IsRtl,
+    };
+
+    /// <summary>
+    /// Mirrors the whole page by flipping the view itself. Avalonia mirrors the layout of every
+    /// child (so the toolbar order, the side panels and the grid columns swap sides together)
+    /// while text controls keep their glyphs the right way round. The document body keeps its own
+    /// direction because the renderer sets it directly.
+    /// </summary>
     private void ApplyUiDirection()
     {
-        var direction = Lang.IsRtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        var direction = EffectiveUiRtl
+            ? Avalonia.Media.FlowDirection.RightToLeft
+            : Avalonia.Media.FlowDirection.LeftToRight;
 
-        foreach (var control in new Control[]
-                 {
-                     ToolbarPanel, DocTabs, SearchBarGrid, MarksDock, LibraryDock, OutlineDock,
-                     StatusPanel, OutlineList, SettingsStack, QuickOpenStack, UnsavedStack,
-                 })
+        if (FlowDirection != direction)
         {
-            control.FlowDirection = direction;
+            FlowDirection = direction;
         }
 
-        // The gear sits at the opposite end in a right-to-left toolbar, so the panel follows it.
-        SettingsPanel.HorizontalAlignment = Lang.IsRtl
-            ? Avalonia.Layout.HorizontalAlignment.Left
-            : Avalonia.Layout.HorizontalAlignment.Right;
+        // The card sits at the gear's end of the toolbar in logical coordinates; the mirror puts
+        // it on the matching side in a right-to-left page.
+        SettingsPanel.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right;
 
         UpdateSettingsPanelPlacement();
     }

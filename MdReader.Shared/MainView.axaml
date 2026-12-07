@@ -112,8 +112,7 @@
                 BorderThickness="0,0,0,1"
                 Padding="10,10,10,4">
             <WrapPanel x:Name="ToolbarPanel"
-                       Orientation="Horizontal"
-                       FlowDirection="RightToLeft">
+                       Orientation="Horizontal">
                 <Button x:Name="NewButton"
                         Classes="tool"
                         Content="{DynamicResource New}"
@@ -208,7 +207,6 @@
         <TabStrip x:Name="DocTabs"
                   Grid.Row="1"
                   Background="{DynamicResource PanelBackground}"
-                  FlowDirection="RightToLeft"
                   IsVisible="False"
                   SelectionChanged="DocTabs_SelectionChanged">
             <TabStrip.ItemTemplate>
@@ -237,7 +235,7 @@
                 BorderThickness="0,0,0,1"
                 Padding="10,6"
                 IsVisible="False">
-            <Grid x:Name="SearchBarGrid" ColumnDefinitions="*,Auto,Auto,Auto,Auto" FlowDirection="RightToLeft">
+            <Grid x:Name="SearchBarGrid" ColumnDefinitions="*,Auto,Auto,Auto,Auto">
                 <TextBox x:Name="SearchBox"
                          Grid.Column="0"
                          MinHeight="30"
@@ -279,7 +277,7 @@
                     BorderThickness="0,0,1,0"
                     Padding="8,10"
                     IsVisible="False">
-                <DockPanel x:Name="MarksDock" LastChildFill="True" FlowDirection="RightToLeft">
+                <DockPanel x:Name="MarksDock" LastChildFill="True">
                     <TextBlock DockPanel.Dock="Top"
                                Text="{DynamicResource MarksTitle}"
                                FontSize="12"
@@ -355,7 +353,7 @@
                     BorderThickness="0,0,1,0"
                     Padding="8,10"
                     IsVisible="False">
-                <DockPanel x:Name="LibraryDock" LastChildFill="True" FlowDirection="RightToLeft">
+                <DockPanel x:Name="LibraryDock" LastChildFill="True">
                     <TextBlock DockPanel.Dock="Top"
                                Text="{DynamicResource LibraryTitle}"
                                FontSize="12"
@@ -472,7 +470,7 @@
                     BorderThickness="1,0,0,0"
                     Padding="6,10"
                     IsVisible="False">
-                <DockPanel x:Name="OutlineDock" LastChildFill="True" FlowDirection="RightToLeft">
+                <DockPanel x:Name="OutlineDock" LastChildFill="True">
                     <TextBlock DockPanel.Dock="Top"
                                Text="{DynamicResource OutlineTitle}"
                                FontSize="12"
@@ -488,7 +486,7 @@
                                Margin="8,0,8,0"
                                IsVisible="False" />
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <ItemsControl x:Name="OutlineList" FlowDirection="RightToLeft">
+                        <ItemsControl x:Name="OutlineList">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="rendering:OutlineEntry">
                                     <Button Classes="outline"
@@ -511,7 +509,7 @@
                 BorderBrush="{DynamicResource PanelBorder}"
                 BorderThickness="0,1,0,0"
                 Padding="12,7">
-            <DockPanel x:Name="StatusPanel" LastChildFill="True" FlowDirection="RightToLeft">
+            <DockPanel x:Name="StatusPanel" LastChildFill="True">
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="10">
                     <TextBlock x:Name="ProgressText"
                                FontSize="12"
