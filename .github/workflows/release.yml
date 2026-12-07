@@ -26,10 +26,6 @@ jobs:
             name: win-x64
           - os: ubuntu-latest
             name: linux-x64
-          # Both Mac architectures are published on one runner: a second macOS leg would queue
-          # for a runner of its own and is cancelled if that runner does not free up quickly.
-          - os: macos-latest
-            name: macos
 
     steps:
       - uses: actions/checkout@v4
@@ -122,11 +118,12 @@ jobs:
           dpkg-deb --build --root-owner-group "$pkg" "mdreader_${version}_amd64.deb"
           dpkg-deb --info "mdreader_${version}_amd64.deb"
 
-      # Each architecture gets a proper .app bundle (without Info.plist the system cannot offer
-      # MD Reader as the opener of Markdown files) plus a disk image, which is how apps are
-      # installed on macOS: open it and drag the bundle onto the Applications shortcut.
-      - name: Bundle and disk image (macOS)
-        if: runner.os == 'macOS'
+      # The Mac bundles are cross-published here, not on a macOS runner: hosted macOS capacity
+      # regularly leaves a queued leg without a machine, which used to leave the release without
+      # any Mac download at all. Publishing a runtime identifier only copies that runtime's
+      # files, so this produces the same bundle the Mac job would.
+      - name: Bundle (macOS, cross-published)
+        if: runner.os == 'Linux'
         shell: bash
         run: |
           set -euo pipefail
@@ -141,14 +138,6 @@ jobs:
             sed "s/__VERSION__/$version/g" Packaging/Info.plist > "$app/Contents/Info.plist"
             chmod +x "$app/Contents/MacOS/MdReader"
             tar -czf "MdReader-$rid.tar.gz" "$app"
-
-            dmg="MdReader-$rid.dmg"
-            rm -rf dmgroot "$dmg"
-            mkdir -p dmgroot
-            cp -R "$app" dmgroot/
-            ln -s /Applications dmgroot/Applications
-            hdiutil create -volname "MD Reader" -srcfolder dmgroot -ov -format UDZO "$dmg"
-            hdiutil verify "$dmg"
           done
 
       - uses: actions/upload-artifact@v4
@@ -157,7 +146,6 @@ jobs:
           path: |
             MdReader-*.zip
             MdReader-*.tar.gz
-            MdReader-*.dmg
             mdreader_*_amd64.deb
           if-no-files-found: error
 
@@ -175,29 +163,72 @@ jobs:
 
             **لینوکس:** `mdreader_${{ steps.version.outputs.version }}_amd64.deb` با `sudo apt install ./mdreader_${{ steps.version.outputs.version }}_amd64.deb` نصب می‌شود و برنامه در منوی برنامه‌ها و به‌عنوان بازکننده‌ی `.md` ظاهر می‌شود. فایل `MdReader-linux-x64.tar.gz` نسخه‌ی قابل‌حمل بدون نصب است.
 
-            **مک:** `MdReader-osx-arm64.dmg` (Apple Silicon) یا `MdReader-osx-x64.dmg` (Intel) را باز کنید و `MdReader.app` را به پوشه‌ی Applications بکشید. آرشیوهای `.tar.gz` هم همان بسته را بدون تصویر دیسک دارند.
+            **مک:** `MdReader-osx-arm64.dmg` (Apple Silicon) یا `MdReader-osx-x64.dmg` (Intel) را باز کنید و `MdReader.app` را به پوشه‌ی Applications بکشید. اگر فایل `.dmg` موجود نبود، آرشیوهای `.tar.gz` همان `MdReader.app` را دارند: باز کنید و برنامه را به Applications بکشید.
 
             **اندروید:** فایل `com.smrmoosavi.mdreader-Signed.apk` روی گوشی اندروید ۷ (API 24) و بالاتر نصب می‌شود؛ برای نصب باید «نصب از منابع نامشخص» را برای مرورگر یا فایل‌منیجر اجازه بدهید.
           files: MdReader-win-x64.zip
           generate_release_notes: true
 
-      - name: Attach Linux build to release
+      - name: Attach Linux and Mac builds to release
         if: startsWith(github.ref, 'refs/tags/') && runner.os == 'Linux'
         uses: softprops/action-gh-release@v2
         with:
           files: |
             MdReader-linux-x64.tar.gz
             mdreader_${{ steps.version.outputs.version }}_amd64.deb
-
-      - name: Attach macOS builds to release
-        if: startsWith(github.ref, 'refs/tags/') && runner.os == 'macOS'
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
             MdReader-osx-arm64.tar.gz
             MdReader-osx-x64.tar.gz
-            MdReader-osx-arm64.dmg
-            MdReader-osx-x64.dmg
+
+  # Disk images can only be made on macOS (hdiutil). Hosted macOS runners are not always
+  # available, so this job is best-effort: the Mac bundles themselves come from the Linux leg
+  # above and the release is complete without it.
+  macos:
+    name: macos-dmg
+    continue-on-error: true
+    runs-on: macos-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Disk images
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props | head -n1 | tr -d '[:space:]')
+          for rid in osx-arm64 osx-x64; do
+            dotnet publish MdReader.csproj -c Release -r "$rid" --self-contained true -o "out/$rid"
+
+            app=MdReader.app
+            rm -rf "$app"
+            mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+            cp -R "out/$rid/." "$app/Contents/MacOS/"
+            sed "s/__VERSION__/$version/g" Packaging/Info.plist > "$app/Contents/Info.plist"
+            chmod +x "$app/Contents/MacOS/MdReader"
+
+            dmg="MdReader-$rid.dmg"
+            rm -rf dmgroot "$dmg"
+            mkdir -p dmgroot
+            cp -R "$app" dmgroot/
+            ln -s /Applications dmgroot/Applications
+            hdiutil create -volname "MD Reader" -srcfolder dmgroot -ov -format UDZO "$dmg"
+            hdiutil verify "$dmg"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MdReader-dmg
+          path: MdReader-*.dmg
+          if-no-files-found: error
+
+      - name: Attach disk images to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: MdReader-*.dmg
 
   android:
     name: android-apk
@@ -246,8 +277,8 @@ jobs:
   installer:
     name: windows-installer
     needs: build
-    # The Windows archive exists as soon as the Windows leg is done; a cancelled macOS leg must
-    # not take the installer (and its release asset) down with it.
+    # The Windows archive exists as soon as the Windows leg is done; nothing else may skip this
+    # job, or the release is left without MdReaderSetup.exe.
     if: ${{ !cancelled() }}
     runs-on: windows-latest
 

@@ -214,7 +214,7 @@ git push origin v1.0.0
 
 این نسخه‌ها self-contained هستند و به نصب .NET روی سیستم مقصد نیازی ندارند. اجرای دستی هم از **Actions → Release → Run workflow** ممکن است (بدون ساخت Release، فقط artifact).
 
-بسته‌ی `.deb` در همان job لینوکس با `dpkg-deb` ساخته می‌شود: فایل‌های منتشرشده در `/opt/mdreader`، یک اسکریپت کوتاه در `/usr/bin/mdreader`، و فایل `.desktop` و آیکون در مسیرهای استاندارد. تصویر دیسک `.dmg` هم در job مک با `hdiutil` از همان `MdReader.app` و یک میان‌بر به `Applications` ساخته می‌شود؛ هر دو معماری (Apple Silicon و Intel) در همان یک job مک ساخته می‌شوند تا به runner دوم نیاز نباشد.
+بسته‌ی `.deb` در همان job لینوکس با `dpkg-deb` ساخته می‌شود: فایل‌های منتشرشده در `/opt/mdreader`، یک اسکریپت کوتاه در `/usr/bin/mdreader`، و فایل `.desktop` و آیکون در مسیرهای استاندارد. بستهٔ مک هر دو معماری (Apple Silicon و Intel) در همان job لینوکس cross-publish می‌شود (`dotnet publish -r osx-arm64|osx-x64`) و `MdReader.app` و آرشیو `.tar.gz` می‌سازد، چون runnerهای میزبان مک همیشه در دسترس نیستند و یک leg در صف، ریلیز را بدون نسخهٔ مک می‌گذاشت. تصویر دیسک `.dmg` فقط روی مک با `hdiutil` ساخته می‌شود؛ آن در job جداگانه‌ای است و اگر runner مک نرسد، ریلیز بدون `.dmg` ولی با آرشیوهای `.tar.gz` منتشر می‌شود.
 
 APK اندروید در یک job جداگانه روی `ubuntu-latest` ساخته می‌شود: نصب ورک‌لود `android` + JDK 17 روی SDK 10، سپس `dotnet publish` با `AndroidPackageFormats=apk`.
 
