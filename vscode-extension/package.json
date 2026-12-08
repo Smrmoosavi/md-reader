@@ -1,0 +1,122 @@
+{
+  "name": "mdreader",
+  "displayName": "MD Reader",
+  "description": "پیش‌نمایش راست‌به‌چپ مارک‌داون در VS Code و باز کردن فایل در برنامهٔ MD Reader",
+  "version": "0.1.0",
+  "publisher": "smrmoosavi",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Smrmoosavi/md-reader.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "markdown",
+    "rtl",
+    "persian",
+    "farsi",
+    "preview",
+    "reader"
+  ],
+  "icon": "icon.png",
+  "main": "./src/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      {
+        "command": "mdreader.preview",
+        "title": "Open Preview",
+        "category": "MD Reader",
+        "icon": "$(book)"
+      },
+      {
+        "command": "mdreader.openInApp",
+        "title": "Open in MD Reader",
+        "category": "MD Reader",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "mdreader.cycleDirection",
+        "title": "Cycle Preview Direction",
+        "category": "MD Reader"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "mdreader.preview",
+        "key": "ctrl+alt+m",
+        "when": "editorLangId == markdown"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "mdreader.preview",
+          "when": "editorLangId == markdown",
+          "group": "navigation@9"
+        },
+        {
+          "command": "mdreader.openInApp",
+          "when": "editorLangId == markdown",
+          "group": "navigation@8"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "mdreader.preview",
+          "when": "editorLangId == markdown",
+          "group": "mdreader@1"
+        },
+        {
+          "command": "mdreader.openInApp",
+          "when": "editorLangId == markdown",
+          "group": "mdreader@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "mdreader.preview",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "mdreader.openInApp",
+          "when": "editorLangId == markdown"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "MD Reader",
+      "properties": {
+        "mdreader.direction": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "rtl",
+            "ltr"
+          ],
+          "enumDescriptions": [
+            "جهت را از متن سند تشخیص بده",
+            "همیشه راست‌به‌چپ",
+            "همیشه چپ‌به‌راست"
+          ],
+          "default": "auto",
+          "description": "جهت پیش‌فرض صفحهٔ پیش‌نمایش."
+        },
+        "mdreader.fontFamily": {
+          "type": "string",
+          "default": "Vazirmatn, \"Segoe UI\", Tahoma, IRANSans, sans-serif",
+          "description": "قلم متن صفحهٔ پیش‌نمایش. اگر Vazirmatn نصب باشد اولویت دارد."
+        },
+        "mdreader.executablePath": {
+          "type": "string",
+          "default": "",
+          "description": "مسیر فایل اجرایی MD Reader برای دستور «Open in MD Reader»؛ مثلاً %LOCALAPPDATA%\\Programs\\MdReader\\MdReader.exe در ویندوز."
+        }
+      }
+    }
+  }
+}

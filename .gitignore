@@ -22,3 +22,6 @@ _itest/
 
 # Per-user reading state written next to documents
 *.mdreader
+
+# Extension packages
+*.vsix
