@@ -138,21 +138,21 @@
                     <Border Classes="cluster">
                         <StackPanel Orientation="Horizontal" Spacing="2">
                             <Button x:Name="NewButton"
-                                    Classes="tool ghost"
+                                    Classes="ghost"
                                     Click="NewButton_Click"
                                     AutomationProperties.Name="{DynamicResource NewTip}"
                                     ToolTip.Tip="{DynamicResource NewTip}">
                                 <Path Classes="icon" Data="M7 3 H14 L19 8 V21 H7 Z M14 3 V8 H19 M13 11 V17 M10 14 H16" />
                             </Button>
                             <Button x:Name="OpenButton"
-                                    Classes="tool ghost"
+                                    Classes="ghost"
                                     Click="OpenButton_Click"
                                     AutomationProperties.Name="{DynamicResource Open}"
                                     ToolTip.Tip="{DynamicResource Open}">
                                 <Path Classes="icon" Data="M3 7 H9 L11 9 H20 V19 H3 Z" />
                             </Button>
                             <Button x:Name="SaveButton"
-                                    Classes="tool ghost"
+                                    Classes="ghost"
                                     Click="SaveButton_Click"
                                     IsEnabled="False"
                                     AutomationProperties.Name="{DynamicResource SaveTip}"
@@ -165,14 +165,14 @@
                     <Border Classes="cluster">
                         <StackPanel Orientation="Horizontal" Spacing="2">
                             <ToggleButton x:Name="EditToggle"
-                                          Classes="tool ghost"
+                                          Classes="ghost"
                                           IsCheckedChanged="EditToggle_Changed"
                                           AutomationProperties.Name="{DynamicResource EditTip}"
                                           ToolTip.Tip="{DynamicResource EditTip}">
                                 <Path Classes="icon" Data="M4 20 L4.6 15.6 L16 4.2 L19.8 8 L8.4 19.4 Z M14.6 5.6 L18.4 9.4" />
                             </ToggleButton>
                             <Button x:Name="ReloadButton"
-                                    Classes="tool ghost"
+                                    Classes="ghost"
                                     Click="ReloadButton_Click"
                                     IsEnabled="False"
                                     AutomationProperties.Name="{DynamicResource Reload}"
@@ -184,13 +184,13 @@
 
                     <Border Classes="cluster">
                         <StackPanel Orientation="Horizontal" Spacing="2">
-                            <Button Classes="tool ghost"
+                            <Button Classes="ghost"
                                     Click="ZoomIn_Click"
                                     AutomationProperties.Name="{DynamicResource ZoomInTip}"
                                     ToolTip.Tip="{DynamicResource ZoomInTip}">
                                 <Path Classes="icon" Data="M4 19 L9.5 6 L15 19 M6.2 14.4 H12.8 M19 9 V15 M16 12 H22" />
                             </Button>
-                            <Button Classes="tool ghost"
+                            <Button Classes="ghost"
                                     Click="ZoomOut_Click"
                                     AutomationProperties.Name="{DynamicResource ZoomOutTip}"
                                     ToolTip.Tip="{DynamicResource ZoomOutTip}">
@@ -201,28 +201,28 @@
 
                     <Border Classes="cluster">
                         <StackPanel Orientation="Horizontal" Spacing="2">
-                            <Button Classes="tool ghost"
+                            <Button Classes="ghost"
                                     Click="SearchButton_Click"
                                     AutomationProperties.Name="{DynamicResource SearchTip}"
                                     ToolTip.Tip="{DynamicResource SearchTip}">
                                 <Path Classes="icon" Data="M11 4 A7 7 0 1 0 11 18 A7 7 0 1 0 11 4 M16 16 L21 21" />
                             </Button>
                             <ToggleButton x:Name="TocToggle"
-                                          Classes="tool ghost"
+                                          Classes="ghost"
                                           IsCheckedChanged="TocToggle_Changed"
                                           AutomationProperties.Name="{DynamicResource OutlineTip}"
                                           ToolTip.Tip="{DynamicResource OutlineTip}">
                                 <Path Classes="icon" Data="M4 6 H20 M4 12 H20 M4 18 H13" />
                             </ToggleButton>
                             <ToggleButton x:Name="LibraryToggle"
-                                          Classes="tool ghost"
+                                          Classes="ghost"
                                           IsCheckedChanged="LibraryToggle_Changed"
                                           AutomationProperties.Name="{DynamicResource LibraryTip}"
                                           ToolTip.Tip="{DynamicResource LibraryTip}">
                                 <Path Classes="icon" Data="M4 4 H10 V10 H4 Z M14 4 H20 V10 H14 Z M4 14 H10 V20 H4 Z M14 14 H20 V20 H14 Z" />
                             </ToggleButton>
                             <ToggleButton x:Name="MarksToggle"
-                                          Classes="tool ghost"
+                                          Classes="ghost"
                                           IsCheckedChanged="MarksToggle_Changed"
                                           AutomationProperties.Name="{DynamicResource MarksTip}"
                                           ToolTip.Tip="{DynamicResource MarksTip}">
@@ -234,7 +234,7 @@
                     <Border Classes="cluster">
                         <StackPanel Orientation="Horizontal" Spacing="2">
                             <ToggleButton x:Name="FocusToggle"
-                                          Classes="tool ghost"
+                                          Classes="ghost"
                                           Click="FocusToggle_Click"
                                           AutomationProperties.Name="{DynamicResource FocusTip}"
                                           ToolTip.Tip="{DynamicResource FocusTip}">
@@ -244,7 +244,7 @@
                                  without opening the settings card. A plain button: its caption is the
                                  direction in force, so there is no checked state to keep in step. -->
                             <Button x:Name="DirectionButton"
-                                    Classes="tool ghost dirchip"
+                                    Classes="dirchip"
                                     Content="RTL"
                                     Click="DirectionButton_Click"
                                     AutomationProperties.Name="{DynamicResource DirectionTip}"
@@ -254,7 +254,7 @@
 
                     <Border Classes="cluster">
                         <StackPanel Orientation="Horizontal" Spacing="2">
-                            <Button Classes="tool ghost"
+                            <Button Classes="ghost"
                                     AutomationProperties.Name="{DynamicResource ExportTip}"
                                     ToolTip.Tip="{DynamicResource ExportTip}">
                                 <Path Classes="icon" Data="M12 15 V4 M8 8 L12 4 L16 8 M4 15 V20 H20 V15" />
@@ -267,7 +267,7 @@
                             </Button>
                             <!-- Reading options live behind this button so the toolbar stays short. -->
                             <Button x:Name="SettingsButton"
-                                    Classes="tool ghost"
+                                    Classes="ghost"
                                     Click="SettingsButton_Click"
                                     AutomationProperties.Name="{DynamicResource Settings}"
                                     ToolTip.Tip="{DynamicResource Settings}">

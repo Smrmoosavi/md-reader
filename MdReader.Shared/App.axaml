@@ -128,13 +128,14 @@
             <Setter Property="BorderBrush" Value="{DynamicResource AccentBorder}" />
         </Style>
 
-        <!-- Square frameless buttons for the toolbar clusters. -->
-        <Style Selector="Button.ghost">
+        <!-- Square frameless buttons for the toolbar clusters. A type selector matches only the
+             exact type, so :is(Button) is what lets Button and ToggleButton share one look; only
+             the checked state below belongs to ToggleButton alone. -->
+        <Style Selector=":is(Button).ghost">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Padding" Value="0" />
             <Setter Property="Margin" Value="0" />
-            <Setter Property="MinHeight" Value="30" />
             <Setter Property="Width" Value="32" />
             <Setter Property="Height" Value="30" />
             <Setter Property="CornerRadius" Value="7" />
@@ -143,46 +144,26 @@
             <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
 
-        <Style Selector="Button.ghost:pointerover /template/ ContentPresenter">
+        <Style Selector=":is(Button).ghost:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource AppHover}" />
         </Style>
 
-        <!-- ToggleButton is not matched by the Button selectors, so it repeats the ghost look. -->
-        <Style Selector="ToggleButton.ghost">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="Margin" Value="0" />
-            <Setter Property="MinHeight" Value="30" />
-            <Setter Property="Width" Value="32" />
-            <Setter Property="Height" Value="30" />
-            <Setter Property="CornerRadius" Value="7" />
-            <Setter Property="Foreground" Value="{DynamicResource AppTextMuted}" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-        </Style>
-
-        <Style Selector="ToggleButton.ghost:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource AppHover}" />
+        <Style Selector=":is(Button).ghost:pointerover Path.icon">
+            <Setter Property="Stroke" Value="{DynamicResource Accent}" />
         </Style>
 
         <Style Selector="ToggleButton.ghost:checked /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
         </Style>
 
-        <Style Selector="ToggleButton.tool:checked /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource AccentBorder}" />
+        <Style Selector="ToggleButton.ghost:checked Path.icon">
+            <Setter Property="Stroke" Value="{DynamicResource Accent}" />
         </Style>
 
-        <Style Selector="ToggleButton.tool:checked">
-            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
-        </Style>
-
-        <!-- The live direction state: a small accent chip, never a mystery toggle. "accent" would
+        <!-- The live direction state: a small accent chip, never a mystery toggle. It carries no
+             ghost class, so its own size and colour are the only ones applied. "accent" would
              collide with the Fluent theme's own accent-button class, so the class is named here. -->
         <Style Selector="Button.dirchip">
-            <Setter Property="Width" Value="NaN" />
             <Setter Property="Height" Value="30" />
             <Setter Property="Padding" Value="10,0" />
             <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
@@ -192,6 +173,9 @@
             <Setter Property="FontSize" Value="10" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
         </Style>
 
         <Style Selector="Button.dirchip:pointerover /template/ ContentPresenter">
@@ -215,21 +199,9 @@
             <Setter Property="StrokeJoin" Value="Round" />
         </Style>
 
-        <Style Selector="Button.tool:pointerover Path.icon">
-            <Setter Property="Stroke" Value="{DynamicResource Accent}" />
-        </Style>
-
-        <Style Selector="ToggleButton.ghost:pointerover Path.icon">
-            <Setter Property="Stroke" Value="{DynamicResource Accent}" />
-        </Style>
-
         <Style Selector="Button:disabled Path.icon">
             <Setter Property="Stroke" Value="{DynamicResource AppTextSoft}" />
             <Setter Property="Opacity" Value="0.45" />
-        </Style>
-
-        <Style Selector="ToggleButton.tool:checked Path.icon">
-            <Setter Property="Stroke" Value="{DynamicResource Accent}" />
         </Style>
 
         <!-- A group of related toolbar actions. -->

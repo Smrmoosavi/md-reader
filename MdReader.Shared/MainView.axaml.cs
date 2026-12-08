@@ -15,6 +15,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
@@ -2564,13 +2565,13 @@ public partial class MainView : UserControl
         // The page is mirrored by Avalonia, so a logical left edge lands on the reading side in
         // both directions: the accent rule and the hint stay under the title instead of drifting
         // to the far side of the page.
-        const Avalonia.Layout.HorizontalAlignment edge = Avalonia.Layout.HorizontalAlignment.Left;
+        const HorizontalAlignment edge = HorizontalAlignment.Left;
 
         var panel = new StackPanel
         {
             MaxWidth = 780,
             Margin = new Thickness(28, 52, 28, 40),
-            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Center,
             FlowDirection = direction,
         };
 
@@ -2618,24 +2619,7 @@ public partial class MainView : UserControl
             Foreground = ResourceBrush("Accent"),
         });
 
-        var shortcuts = new (string Keys, string Description)[]
-        {
-            ("Ctrl + N", Lang.T("ShortcutNew")),
-            ("Ctrl + O", Lang.T("ShortcutOpen")),
-            ("Ctrl + S", Lang.T("ShortcutSave")),
-            ("Ctrl + W", Lang.T("ShortcutClose")),
-            ("Ctrl + F", Lang.T("ShortcutSearch")),
-            ("Ctrl + E", Lang.T("ShortcutQuickOpen")),
-            ("Ctrl + P", Lang.T("ShortcutPdf")),
-            ("Ctrl + ,", Lang.T("ShortcutSettings")),
-            ("F6", Lang.T("ShortcutPanes")),
-            ("F11", Lang.T("ShortcutFocus")),
-            ("Ctrl + D", Lang.T("AddBookmark")),
-            ("F5", Lang.T("ShortcutReload")),
-            ("Ctrl + Shift + C", Lang.T("ShortcutCopy")),
-            ("Ctrl + + / Ctrl + −", Lang.T("ShortcutZoom")),
-            ("Ctrl + 0", Lang.T("ShortcutReset")),
-        };
+        var shortcuts = ShortcutSheet();
 
         var columns = new Grid
         {
@@ -2671,6 +2655,27 @@ public partial class MainView : UserControl
         DocHost.Children.Add(panel);
     }
 
+    /// <summary>The shortcut sheet of the start page, in the order it is printed. The rows are
+    /// split into two columns by <see cref="ShowEmptyState"/>.</summary>
+    private static (string Keys, string Description)[] ShortcutSheet() => new[]
+    {
+        ("Ctrl + N", Lang.T("ShortcutNew")),
+        ("Ctrl + O", Lang.T("ShortcutOpen")),
+        ("Ctrl + S", Lang.T("ShortcutSave")),
+        ("Ctrl + W", Lang.T("ShortcutClose")),
+        ("Ctrl + F", Lang.T("ShortcutSearch")),
+        ("Ctrl + E", Lang.T("ShortcutQuickOpen")),
+        ("Ctrl + P", Lang.T("ShortcutPdf")),
+        ("Ctrl + ,", Lang.T("ShortcutSettings")),
+        ("F6", Lang.T("ShortcutPanes")),
+        ("F11", Lang.T("ShortcutFocus")),
+        ("Ctrl + D", Lang.T("AddBookmark")),
+        ("F5", Lang.T("ShortcutReload")),
+        ("Ctrl + Shift + C", Lang.T("ShortcutCopy")),
+        ("Ctrl + + / Ctrl + −", Lang.T("ShortcutZoom")),
+        ("Ctrl + 0", Lang.T("ShortcutReset")),
+    };
+
     /// <summary>One shortcut: a key cap and what it does, kept on a grid so the caps line up.</summary>
     private void AddShortcutRow(StackPanel target, string keys, string description)
     {
@@ -2688,8 +2693,8 @@ public partial class MainView : UserControl
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(6),
             Padding = new Thickness(7, 2),
-            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Left,
             Child = new TextBlock
             {
                 Text = keys,
@@ -2705,7 +2710,7 @@ public partial class MainView : UserControl
             FontSize = _options.BaseFontSize * 0.8,
             Foreground = ResourceBrush("AppTextMuted"),
             TextWrapping = TextWrapping.Wrap,
-            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
         };
 
         row.Children.Add(cap);
@@ -2744,7 +2749,7 @@ public partial class MainView : UserControl
             Margin = new Thickness(0, 0, 0, 2),
         });
 
-        var chips = new WrapPanel { Orientation = Avalonia.Layout.Orientation.Horizontal };
+        var chips = new WrapPanel { Orientation = Orientation.Horizontal };
 
         foreach (var path in existing)
         {
