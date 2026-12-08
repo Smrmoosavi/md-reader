@@ -317,10 +317,7 @@ public partial class MainView : UserControl
     {
         if (args.Any(a => a.Equals("--rtl", StringComparison.OrdinalIgnoreCase)))
         {
-            _settings.Direction = "rtl";
-            SaveSettings();
-            SelectChoice(DirectionCombo, "rtl");
-            ApplyUiDirection();
+            SetDirection("rtl");
         }
 
         if (args.Any(a => a.Equals("--watch", StringComparison.OrdinalIgnoreCase)))
@@ -438,8 +435,25 @@ public partial class MainView : UserControl
             return;
         }
 
-        _settings.Direction = choice.Value;
+        SetDirection(choice.Value);
+    }
+
+    /// <summary>The toolbar button: every press flips the page between right-to-left and
+    /// left-to-right. It carries no state of its own, so it cannot drift from the setting.</summary>
+    private void DirectionButton_Click(object? sender, RoutedEventArgs e) =>
+        SetDirection(EffectiveUiRtl ? "ltr" : "rtl");
+
+    /// <summary>
+    /// Applies a direction preference (<c>auto</c>, <c>rtl</c> or <c>ltr</c>) everywhere at once:
+    /// the settings file, the picker, the toolbar button, the mirrored page and the document.
+    /// Every entry point (the picker, the toolbar button, <c>--rtl</c>) comes through here, which
+    /// is what keeps those four in step.
+    /// </summary>
+    private void SetDirection(string value)
+    {
+        _settings.Direction = value;
         SaveSettings();
+        SelectChoice(DirectionCombo, value);
 
         // The choice mirrors the whole view, not only the document.
         ApplyUiDirection();
@@ -3007,14 +3021,26 @@ public partial class MainView : UserControl
                              ?? choices.FirstOrDefault();
     }
 
+    /// <summary>Points a picker at <paramref name="value"/> without reporting it back as a user
+    /// choice. The flag is restored rather than cleared, so this stays correct when it runs inside
+    /// an already suppressed pass such as the language switch.</summary>
     private void SelectChoice(ComboBox combo, string value)
     {
-        if (combo.ItemsSource is IEnumerable<UiChoice> choices)
+        if (combo.ItemsSource is not IEnumerable<UiChoice> choices)
         {
-            _suppressEvents = true;
-            combo.SelectedItem = choices.FirstOrDefault(c => c.Value == value) ?? combo.SelectedItem;
-            _suppressEvents = false;
+            return;
         }
+
+        var match = choices.FirstOrDefault(c => c.Value == value);
+        if (match == null || ReferenceEquals(combo.SelectedItem, match))
+        {
+            return;
+        }
+
+        var suppressed = _suppressEvents;
+        _suppressEvents = true;
+        combo.SelectedItem = match;
+        _suppressEvents = suppressed;
     }
 
     private static double WidthFor(string? width) => width switch
@@ -3041,7 +3067,8 @@ public partial class MainView : UserControl
     /// </summary>
     private void ApplyUiDirection()
     {
-        var direction = EffectiveUiRtl
+        var rtl = EffectiveUiRtl;
+        var direction = rtl
             ? Avalonia.Media.FlowDirection.RightToLeft
             : Avalonia.Media.FlowDirection.LeftToRight;
 
@@ -3050,11 +3077,9 @@ public partial class MainView : UserControl
             FlowDirection = direction;
         }
 
-        // The card sits at the gear's end of the toolbar in logical coordinates; the mirror puts
-        // it on the matching side in a right-to-left page.
-        SettingsPanel.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right;
-
-        UpdateSettingsPanelPlacement();
+        // The caption names the direction that is actually in force, whichever way it was chosen
+        // (the picker, --rtl or the interface language in auto mode).
+        DirectionButton.Content = rtl ? "RTL" : "LTR";
     }
 
     /// <summary>Re-renders the document with the palette that matches the current theme.</summary>

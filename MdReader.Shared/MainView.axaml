@@ -181,6 +181,15 @@
                               Content="{DynamicResource Focus}"
                               Click="FocusToggle_Click"
                               ToolTip.Tip="{DynamicResource FocusTip}" />
+                <!-- Flips the page and the document between right-to-left and left-to-right
+                     without opening the settings card. A plain button: its caption is the
+                     direction in force, so there is no checked state to keep in step. -->
+                <Button x:Name="DirectionButton"
+                        Classes="tool"
+                        Content="RTL"
+                        Click="DirectionButton_Click"
+                        AutomationProperties.Name="{DynamicResource DirectionTip}"
+                        ToolTip.Tip="{DynamicResource DirectionTip}" />
 
                 <Button Classes="tool"
                         Content="{DynamicResource Export}"

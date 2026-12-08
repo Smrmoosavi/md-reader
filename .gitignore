@@ -6,6 +6,7 @@ Installer/obj/
 Installer/payload/
 Installer/payload.zip
 Installer/dist/
+dist/
 
 # IDE / OS
 .vs/

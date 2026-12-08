@@ -26,6 +26,7 @@
     <sys:String x:Key="DirectionAuto">خودکار</sys:String>
     <sys:String x:Key="DirectionRtl">راست به چپ</sys:String>
     <sys:String x:Key="DirectionLtr">چپ به راست</sys:String>
+    <sys:String x:Key="DirectionTip">تعویض جهت نوشتار (راست‌به‌چپ / چپ‌به‌راست)</sys:String>
     <sys:String x:Key="Font">فونت</sys:String>
     <sys:String x:Key="Size">اندازه</sys:String>
     <sys:String x:Key="ZoomInTip">بزرگ‌تر کردن فونت (Ctrl + چرخ ماوس به بالا)</sys:String>

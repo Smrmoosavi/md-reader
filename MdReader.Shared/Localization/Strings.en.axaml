@@ -26,6 +26,7 @@
     <sys:String x:Key="DirectionAuto">Automatic</sys:String>
     <sys:String x:Key="DirectionRtl">Right to left</sys:String>
     <sys:String x:Key="DirectionLtr">Left to right</sys:String>
+    <sys:String x:Key="DirectionTip">Switch the writing direction (right to left / left to right)</sys:String>
     <sys:String x:Key="Font">Font</sys:String>
     <sys:String x:Key="Size">Size</sys:String>
     <sys:String x:Key="ZoomInTip">Larger font (Ctrl + mouse wheel up)</sys:String>
