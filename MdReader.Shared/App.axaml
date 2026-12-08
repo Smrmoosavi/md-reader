@@ -9,36 +9,69 @@
             </ResourceDictionary.MergedDictionaries>
 
             <ResourceDictionary.ThemeDictionaries>
+                <!-- Ice: a cool, high-contrast daylight surface. -->
                 <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="AppBackground" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="PanelBackground" Color="#F6F8FA" />
-                    <SolidColorBrush x:Key="PanelAltBackground" Color="#F8FAFC" />
-                    <SolidColorBrush x:Key="PanelBorder" Color="#E3E8EE" />
-                    <SolidColorBrush x:Key="AppText" Color="#1F2328" />
-                    <SolidColorBrush x:Key="AppTextMuted" Color="#6B7580" />
-                    <SolidColorBrush x:Key="AppTextSoft" Color="#98A2B3" />
-                    <SolidColorBrush x:Key="AppLink" Color="#0B62C4" />
-                    <SolidColorBrush x:Key="AppHover" Color="#E4EBF3" />
-                    <SolidColorBrush x:Key="AppActiveBackground" Color="#E4EBF3" />
+                    <SolidColorBrush x:Key="AppBackground" Color="#F4F8FD" />
+                    <SolidColorBrush x:Key="PanelBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="PanelAltBackground" Color="#EFF5FB" />
+                    <SolidColorBrush x:Key="PanelBorder" Color="#DCE7F3" />
+                    <SolidColorBrush x:Key="AppText" Color="#0B1626" />
+                    <SolidColorBrush x:Key="AppTextMuted" Color="#556A82" />
+                    <SolidColorBrush x:Key="AppTextSoft" Color="#8397AD" />
+                    <SolidColorBrush x:Key="AppLink" Color="#0A7C9A" />
+                    <SolidColorBrush x:Key="AppHover" Color="#E4EEF9" />
+                    <SolidColorBrush x:Key="AppActiveBackground" Color="#DCF1F6" />
                     <SolidColorBrush x:Key="InputBackground" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="AppDanger" Color="#B42318" />
-                    <SolidColorBrush x:Key="MatchBackground" Color="#FFE28A" />
+                    <SolidColorBrush x:Key="AppDanger" Color="#C22130" />
+                    <SolidColorBrush x:Key="MatchBackground" Color="#FFE7A3" />
+                    <SolidColorBrush x:Key="Accent" Color="#0B8DA6" />
+                    <SolidColorBrush x:Key="AccentSoft" Color="#DEF2F7" />
+                    <SolidColorBrush x:Key="AccentBorder" Color="#A8DCE7" />
+                    <!-- Fluent's own accent surfaces (check boxes, focus rings) follow the palette. -->
+                    <Color x:Key="SystemAccentColor">#0B8DA6</Color>
+                    <Color x:Key="SystemAccentColorLight1">#23A2BC</Color>
+                    <Color x:Key="SystemAccentColorLight2">#45B7CE</Color>
+                    <Color x:Key="SystemAccentColorLight3">#6FCBDE</Color>
+                    <Color x:Key="SystemAccentColorDark1">#087A90</Color>
+                    <Color x:Key="SystemAccentColorDark2">#066778</Color>
+                    <Color x:Key="SystemAccentColorDark3">#045360</Color>
+                    <LinearGradientBrush x:Key="AccentGradient" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Color="#0B8DA6" Offset="0" />
+                        <GradientStop Color="#4F6BFF" Offset="0.55" />
+                        <GradientStop Color="#8B5CF6" Offset="1" />
+                    </LinearGradientBrush>
                 </ResourceDictionary>
 
+                <!-- Void: deep space with a cyan signal colour. -->
                 <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="AppBackground" Color="#15181C" />
-                    <SolidColorBrush x:Key="PanelBackground" Color="#1C2025" />
-                    <SolidColorBrush x:Key="PanelAltBackground" Color="#191D22" />
-                    <SolidColorBrush x:Key="PanelBorder" Color="#2C323A" />
-                    <SolidColorBrush x:Key="AppText" Color="#E6E9EC" />
-                    <SolidColorBrush x:Key="AppTextMuted" Color="#A0AAB5" />
-                    <SolidColorBrush x:Key="AppTextSoft" Color="#7C8794" />
-                    <SolidColorBrush x:Key="AppLink" Color="#6FB3F7" />
-                    <SolidColorBrush x:Key="AppHover" Color="#262C33" />
-                    <SolidColorBrush x:Key="AppActiveBackground" Color="#262C33" />
-                    <SolidColorBrush x:Key="InputBackground" Color="#20252B" />
-                    <SolidColorBrush x:Key="AppDanger" Color="#FF8A80" />
-                    <SolidColorBrush x:Key="MatchBackground" Color="#6B5320" />
+                    <SolidColorBrush x:Key="AppBackground" Color="#070B12" />
+                    <SolidColorBrush x:Key="PanelBackground" Color="#0C121C" />
+                    <SolidColorBrush x:Key="PanelAltBackground" Color="#0A0F18" />
+                    <SolidColorBrush x:Key="PanelBorder" Color="#1B2637" />
+                    <SolidColorBrush x:Key="AppText" Color="#E6EEF8" />
+                    <SolidColorBrush x:Key="AppTextMuted" Color="#93A4BA" />
+                    <SolidColorBrush x:Key="AppTextSoft" Color="#64748B" />
+                    <SolidColorBrush x:Key="AppLink" Color="#5AE0F0" />
+                    <SolidColorBrush x:Key="AppHover" Color="#16202F" />
+                    <SolidColorBrush x:Key="AppActiveBackground" Color="#0F2C36" />
+                    <SolidColorBrush x:Key="InputBackground" Color="#101827" />
+                    <SolidColorBrush x:Key="AppDanger" Color="#FF7A8A" />
+                    <SolidColorBrush x:Key="MatchBackground" Color="#3A2C10" />
+                    <SolidColorBrush x:Key="Accent" Color="#3FE0E6" />
+                    <SolidColorBrush x:Key="AccentSoft" Color="#0E2A31" />
+                    <SolidColorBrush x:Key="AccentBorder" Color="#1F5A63" />
+                    <Color x:Key="SystemAccentColor">#3FE0E6</Color>
+                    <Color x:Key="SystemAccentColorLight1">#6BEBEF</Color>
+                    <Color x:Key="SystemAccentColorLight2">#96F1F4</Color>
+                    <Color x:Key="SystemAccentColorLight3">#C2F7F9</Color>
+                    <Color x:Key="SystemAccentColorDark1">#2FC0C6</Color>
+                    <Color x:Key="SystemAccentColorDark2">#239DA2</Color>
+                    <Color x:Key="SystemAccentColorDark3">#1A7B7F</Color>
+                    <LinearGradientBrush x:Key="AccentGradient" StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Color="#35E3FF" Offset="0" />
+                        <GradientStop Color="#6C8CFF" Offset="0.55" />
+                        <GradientStop Color="#A855F7" Offset="1" />
+                    </LinearGradientBrush>
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
@@ -47,12 +80,43 @@
     <Application.Styles>
         <FluentTheme />
 
+        <Style Selector="Window">
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+
+        <!-- Inputs: flat panels with a single accent edge when focused. -->
+        <Style Selector="TextBox">
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="{DynamicResource InputBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PanelBorder}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppText}" />
+        </Style>
+        <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+        </Style>
+
+        <Style Selector="ComboBox">
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="{DynamicResource InputBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PanelBorder}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppText}" />
+        </Style>
+
+        <Style Selector="CheckBox">
+            <Setter Property="Foreground" Value="{DynamicResource AppText}" />
+        </Style>
+
+        <!-- Upright buttons used inside panels and dialogs. -->
         <Style Selector="Button.tool">
             <Setter Property="Background" Value="{DynamicResource InputBackground}" />
             <Setter Property="BorderBrush" Value="{DynamicResource PanelBorder}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="12,4" />
             <Setter Property="Margin" Value="0,0,6,6" />
             <Setter Property="MinHeight" Value="30" />
             <Setter Property="Foreground" Value="{DynamicResource AppText}" />
@@ -61,16 +125,156 @@
 
         <Style Selector="Button.tool:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource AppHover}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBorder}" />
+        </Style>
+
+        <!-- Square frameless buttons for the toolbar clusters. -->
+        <Style Selector="Button.ghost">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="CornerRadius" Value="7" />
+            <Setter Property="Foreground" Value="{DynamicResource AppTextMuted}" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+
+        <Style Selector="Button.ghost:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppHover}" />
+        </Style>
+
+        <!-- ToggleButton is not matched by the Button selectors, so it repeats the ghost look. -->
+        <Style Selector="ToggleButton.ghost">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="CornerRadius" Value="7" />
+            <Setter Property="Foreground" Value="{DynamicResource AppTextMuted}" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+
+        <Style Selector="ToggleButton.ghost:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppHover}" />
+        </Style>
+
+        <Style Selector="ToggleButton.ghost:checked /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
         </Style>
 
         <Style Selector="ToggleButton.tool:checked /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource AppActiveBackground}" />
+            <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBorder}" />
+        </Style>
+
+        <Style Selector="ToggleButton.tool:checked">
+            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+        </Style>
+
+        <!-- The live direction state: a small accent chip, never a mystery toggle. "accent" would
+             collide with the Fluent theme's own accent-button class, so the class is named here. -->
+        <Style Selector="Button.dirchip">
+            <Setter Property="Width" Value="NaN" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBorder}" />
+            <Setter Property="CornerRadius" Value="7" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+        </Style>
+
+        <Style Selector="Button.dirchip:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentBorder}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+        </Style>
+
+        <Style Selector="Button.dirchip:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource AppText}" />
+        </Style>
+
+        <!-- Line icons: drawn, not typed, so every platform shows the same glyph. -->
+        <Style Selector="Path.icon">
+            <Setter Property="Width" Value="19" />
+            <Setter Property="Height" Value="19" />
+            <Setter Property="Stretch" Value="Uniform" />
+            <Setter Property="Fill" Value="Transparent" />
+            <Setter Property="Stroke" Value="{DynamicResource AppTextMuted}" />
+            <Setter Property="StrokeThickness" Value="1.8" />
+            <Setter Property="StrokeLineCap" Value="Round" />
+            <Setter Property="StrokeJoin" Value="Round" />
+        </Style>
+
+        <Style Selector="Button.tool:pointerover Path.icon">
+            <Setter Property="Stroke" Value="{DynamicResource Accent}" />
+        </Style>
+
+        <Style Selector="ToggleButton.ghost:pointerover Path.icon">
+            <Setter Property="Stroke" Value="{DynamicResource Accent}" />
+        </Style>
+
+        <Style Selector="Button:disabled Path.icon">
+            <Setter Property="Stroke" Value="{DynamicResource AppTextSoft}" />
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+
+        <Style Selector="ToggleButton.tool:checked Path.icon">
+            <Setter Property="Stroke" Value="{DynamicResource Accent}" />
+        </Style>
+
+        <!-- A group of related toolbar actions. -->
+        <Style Selector="Border.cluster">
+            <Setter Property="Background" Value="{DynamicResource PanelBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PanelBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="3" />
+            <Setter Property="Margin" Value="0,0,8,6" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style Selector="Button.chip">
+            <Setter Property="Background" Value="{DynamicResource InputBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PanelBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{DynamicResource AppText}" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+
+        <Style Selector="Button.chip:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppHover}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBorder}" />
+        </Style>
+
+        <Style Selector="Button.chip:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
         </Style>
 
         <Style Selector="TextBlock.label">
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="Margin" Value="12,0,6,6" />
             <Setter Property="Foreground" Value="{DynamicResource AppTextMuted}" />
+        </Style>
+
+        <Style Selector="TextBlock.panelhead">
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
     </Application.Styles>
 </Application>

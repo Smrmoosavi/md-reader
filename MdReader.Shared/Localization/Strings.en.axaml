@@ -113,6 +113,7 @@
     <sys:String x:Key="EmptyFileTitle">This file is empty.</sys:String>
     <sys:String x:Key="EmptyFileHint">The chosen file has no content.</sys:String>
     <sys:String x:Key="Recent">Recently opened</sys:String>
+    <sys:String x:Key="Shortcuts">Shortcuts</sys:String>
     <sys:String x:Key="ShortcutNew">Create a new document</sys:String>
     <sys:String x:Key="ShortcutSave">Save the changes</sys:String>
     <sys:String x:Key="ShortcutEdit">Edit the text and return to the page</sys:String>

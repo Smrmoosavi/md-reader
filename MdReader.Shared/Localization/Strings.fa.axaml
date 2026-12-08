@@ -113,6 +113,7 @@
     <sys:String x:Key="EmptyFileTitle">این فایل خالی است.</sys:String>
     <sys:String x:Key="EmptyFileHint">فایل انتخاب‌شده هیچ محتوایی ندارد.</sys:String>
     <sys:String x:Key="Recent">اخیراً باز شده</sys:String>
+    <sys:String x:Key="Shortcuts">میانبرها</sys:String>
     <sys:String x:Key="ShortcutNew">ساخت سند تازه</sys:String>
     <sys:String x:Key="ShortcutSave">ذخیره‌ی تغییرات</sys:String>
     <sys:String x:Key="ShortcutEdit">ویرایش متن و بازگشت به نمایش</sys:String>

@@ -288,6 +288,13 @@ public partial class MainView : UserControl
         // belongs here so it starts after the window is up and never competes with opening a file.
         AttachedToVisualTree += (_, _) =>
         {
+            // The start page is first built before the view sits in a window, where the theme
+            // palette is not resolvable yet. Rebuilding it here gives it the real brushes.
+            if (_current == null)
+            {
+                ShowEmptyState();
+            }
+
             _ = RestoreRemoteLibraryAsync();
             _ = CheckForUpdateAsync();
         };
@@ -2553,71 +2560,158 @@ public partial class MainView : UserControl
         var direction = rtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         var align = rtl ? TextAlignment.Right : TextAlignment.Left;
         var emptyTitle = _current?.EmptyTitle;
+
+        // The page is mirrored by Avalonia, so a logical left edge lands on the reading side in
+        // both directions: the accent rule and the hint stay under the title instead of drifting
+        // to the far side of the page.
+        const Avalonia.Layout.HorizontalAlignment edge = Avalonia.Layout.HorizontalAlignment.Left;
+
         var panel = new StackPanel
         {
-            Margin = new Thickness(30, 44, 30, 30),
+            MaxWidth = 780,
+            Margin = new Thickness(28, 52, 28, 40),
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
             FlowDirection = direction,
         };
+
+        // A short gradient rule stands in for an app mark and sets the futuristic tone.
+        panel.Children.Add(new Border
+        {
+            Width = 56,
+            Height = 3,
+            CornerRadius = new CornerRadius(2),
+            Background = ResourceBrush("AccentGradient"),
+            HorizontalAlignment = edge,
+            Margin = new Thickness(0, 0, 0, 18),
+        });
 
         panel.Children.Add(new TextBlock
         {
             Text = emptyTitle ?? Lang.T("NoFileTitle"),
-            FontSize = _options.BaseFontSize * 1.5,
+            FontSize = _options.BaseFontSize * 1.8,
             FontWeight = FontWeight.SemiBold,
             Foreground = ResourceBrush("AppText"),
             TextAlignment = align,
-            Margin = new Thickness(0, 0, 0, 10),
+            TextWrapping = TextWrapping.Wrap,
         });
 
         panel.Children.Add(new TextBlock
         {
             Text = emptyTitle == null ? Lang.T("NoFileHint") : Lang.T("EmptyFileHint"),
-            FontSize = _options.BaseFontSize,
+            FontSize = _options.BaseFontSize * 0.95,
             Foreground = ResourceBrush("AppTextMuted"),
             TextAlignment = align,
             TextWrapping = TextWrapping.Wrap,
-            Margin = new Thickness(0, 0, 0, 18),
+            MaxWidth = 560,
+            HorizontalAlignment = edge,
+            Margin = new Thickness(0, 10, 0, 0),
         });
 
-        foreach (var (keys, description) in new (string, string)[]
-                 {
-                     ("Ctrl + N", Lang.T("ShortcutNew")),
-                     ("Ctrl + O", Lang.T("ShortcutOpen")),
-                     ("Ctrl + S", Lang.T("ShortcutSave")),
-                     ("Ctrl + W", Lang.T("ShortcutClose")),
-                     ("Ctrl + F", Lang.T("ShortcutSearch")),
-                     ("Ctrl + E", Lang.T("ShortcutQuickOpen")),
-                     ("F6", Lang.T("ShortcutPanes")),
-                     ("Ctrl + ,", Lang.T("ShortcutSettings")),
-                     ("Ctrl + D", Lang.T("AddBookmark")),
-                     ("F11", Lang.T("ShortcutFocus")),
-                     ("F5", Lang.T("ShortcutReload")),
-                     ("Ctrl + P", Lang.T("ShortcutPdf")),
-                     ("Ctrl + Shift + C", Lang.T("ShortcutCopy")),
-                     ("Ctrl + + / Ctrl + −", Lang.T("ShortcutZoom")),
-                     ("Ctrl + 0", Lang.T("ShortcutReset")),
-                 })
+        // The shortcut sheet and the recent files share one card, so the empty page reads as a
+        // designed start screen instead of a list dropped into the document.
+        var cardStack = new StackPanel { Spacing = 14 };
+        cardStack.Children.Add(new TextBlock
         {
-            var row = new TextBlock
-            {
-                FontSize = _options.BaseFontSize * 0.85,
-                Foreground = ResourceBrush("AppTextMuted"),
-                TextAlignment = align,
-                TextWrapping = TextWrapping.Wrap,
-                Margin = new Thickness(0, 0, 0, 4),
-            };
+            Text = Lang.T("Shortcuts"),
+            FontSize = 10,
+            FontWeight = FontWeight.SemiBold,
+            Foreground = ResourceBrush("Accent"),
+        });
 
-            row.Inlines!.Add(new Avalonia.Controls.Documents.Run(keys)
-            {
-                FontFamily = new FontFamily("Consolas, Menlo, DejaVu Sans Mono, monospace"),
-            });
-            row.Inlines!.Add(new Avalonia.Controls.Documents.Run("   " + description));
-            panel.Children.Add(row);
+        var shortcuts = new (string Keys, string Description)[]
+        {
+            ("Ctrl + N", Lang.T("ShortcutNew")),
+            ("Ctrl + O", Lang.T("ShortcutOpen")),
+            ("Ctrl + S", Lang.T("ShortcutSave")),
+            ("Ctrl + W", Lang.T("ShortcutClose")),
+            ("Ctrl + F", Lang.T("ShortcutSearch")),
+            ("Ctrl + E", Lang.T("ShortcutQuickOpen")),
+            ("Ctrl + P", Lang.T("ShortcutPdf")),
+            ("Ctrl + ,", Lang.T("ShortcutSettings")),
+            ("F6", Lang.T("ShortcutPanes")),
+            ("F11", Lang.T("ShortcutFocus")),
+            ("Ctrl + D", Lang.T("AddBookmark")),
+            ("F5", Lang.T("ShortcutReload")),
+            ("Ctrl + Shift + C", Lang.T("ShortcutCopy")),
+            ("Ctrl + + / Ctrl + −", Lang.T("ShortcutZoom")),
+            ("Ctrl + 0", Lang.T("ShortcutReset")),
+        };
+
+        var columns = new Grid
+        {
+            ColumnDefinitions = new ColumnDefinitions("*,*"),
+            ColumnSpacing = 28,
+        };
+        var leftColumn = new StackPanel();
+        var rightColumn = new StackPanel();
+        var half = (shortcuts.Length + 1) / 2;
+
+        for (var i = 0; i < shortcuts.Length; i++)
+        {
+            AddShortcutRow(i < half ? leftColumn : rightColumn, shortcuts[i].Keys, shortcuts[i].Description);
         }
 
-        AddRecentFiles(panel, align);
+        Grid.SetColumn(rightColumn, 1);
+        columns.Children.Add(leftColumn);
+        columns.Children.Add(rightColumn);
+        cardStack.Children.Add(columns);
+        AddRecentFiles(cardStack, align);
+
+        panel.Children.Add(new Border
+        {
+            Background = ResourceBrush("PanelAltBackground"),
+            BorderBrush = ResourceBrush("PanelBorder"),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(14),
+            Padding = new Thickness(20, 18, 20, 16),
+            Margin = new Thickness(0, 28, 0, 0),
+            Child = cardStack,
+        });
 
         DocHost.Children.Add(panel);
+    }
+
+    /// <summary>One shortcut: a key cap and what it does, kept on a grid so the caps line up.</summary>
+    private void AddShortcutRow(StackPanel target, string keys, string description)
+    {
+        var row = new Grid
+        {
+            ColumnDefinitions = new ColumnDefinitions("Auto,*"),
+            ColumnSpacing = 10,
+            Margin = new Thickness(0, 0, 0, 7),
+        };
+
+        var cap = new Border
+        {
+            Background = ResourceBrush("InputBackground"),
+            BorderBrush = ResourceBrush("PanelBorder"),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(6),
+            Padding = new Thickness(7, 2),
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left,
+            Child = new TextBlock
+            {
+                Text = keys,
+                FontFamily = new FontFamily("Consolas, Menlo, DejaVu Sans Mono, monospace"),
+                FontSize = Math.Max(10, _options.BaseFontSize * 0.68),
+                Foreground = ResourceBrush("AppText"),
+            },
+        };
+
+        var label = new TextBlock
+        {
+            Text = description,
+            FontSize = _options.BaseFontSize * 0.8,
+            Foreground = ResourceBrush("AppTextMuted"),
+            TextWrapping = TextWrapping.Wrap,
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+        };
+
+        row.Children.Add(cap);
+        row.Children.Add(label);
+        Grid.SetColumn(label, 1);
+        target.Children.Add(row);
     }
 
     private void AddRecentFiles(StackPanel panel, TextAlignment align)
@@ -2643,33 +2737,27 @@ public partial class MainView : UserControl
         panel.Children.Add(new TextBlock
         {
             Text = Lang.T("Recent"),
-            FontSize = _options.BaseFontSize * 0.95,
+            FontSize = 10,
             FontWeight = FontWeight.SemiBold,
-            Foreground = ResourceBrush("AppText"),
+            Foreground = ResourceBrush("AppTextSoft"),
             TextAlignment = align,
-            Margin = new Thickness(0, 16, 0, 6),
+            Margin = new Thickness(0, 0, 0, 2),
         });
+
+        var chips = new WrapPanel { Orientation = Avalonia.Layout.Orientation.Horizontal };
 
         foreach (var path in existing)
         {
-            var button = new Button
-            {
-                Content = System.IO.Path.GetFileName(path),
-                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left,
-                HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Left,
-                Padding = new Thickness(8, 3),
-                Background = Brushes.Transparent,
-                BorderThickness = new Thickness(0),
-                FontSize = _options.BaseFontSize * 0.9,
-                Foreground = ResourceBrush("AppLink"),
-                Cursor = new Cursor(StandardCursorType.Hand),
-            };
+            var button = new Button { Content = System.IO.Path.GetFileName(path) };
+            button.Classes.Add("chip");
 
             ToolTip.SetTip(button, path);
             var target = path;
             button.Click += async (_, _) => await OpenPathAsync(target);
-            panel.Children.Add(button);
+            chips.Children.Add(button);
         }
+
+        panel.Children.Add(chips);
     }
 
     // ---------- quick open ----------
@@ -3212,8 +3300,32 @@ public partial class MainView : UserControl
         }
     }
 
-    private IBrush ResourceBrush(string key) =>
-        this.TryFindResource(key, out var value) && value is IBrush brush ? brush : Brushes.Gray;
+    /// <summary>
+    /// Resolves a palette brush. The colours live in the application's theme dictionaries, which
+    /// are keyed by theme variant, and the empty page is built before the view is attached to a
+    /// window. The lookup therefore asks for the active variant and falls back to the application
+    /// itself rather than the control's not-yet-connected resource chain.
+    /// </summary>
+    private IBrush ResourceBrush(string key)
+    {
+        var variant = Application.Current?.ActualThemeVariant;
+
+        if (this is IResourceHost host
+            && host.TryGetResource(key, variant, out var value)
+            && value is IBrush brush)
+        {
+            return brush;
+        }
+
+        if (Application.Current is IResourceHost app
+            && app.TryGetResource(key, variant, out var appValue)
+            && appValue is IBrush appBrush)
+        {
+            return appBrush;
+        }
+
+        return Brushes.Gray;
+    }
 
     private void LoadFontFamilies()
     {
