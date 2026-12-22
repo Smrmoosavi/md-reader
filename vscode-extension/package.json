@@ -2,7 +2,7 @@
   "name": "mdreader",
   "displayName": "MD Reader",
   "description": "پیش‌نمایش راست‌به‌چپ مارک‌داون در VS Code و باز کردن فایل در برنامهٔ MD Reader",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "smrmoosavi",
   "repository": {
     "type": "git",
@@ -114,7 +114,7 @@
         "mdreader.executablePath": {
           "type": "string",
           "default": "",
-          "description": "مسیر فایل اجرایی MD Reader برای دستور «Open in MD Reader»؛ مثلاً %LOCALAPPDATA%\\Programs\\MdReader\\MdReader.exe در ویندوز."
+          "description": "مسیر فایل اجرایی MD Reader برای دستور «Open in MD Reader». اگر خالی باشد، مسیر پیش‌فرض نصب جست‌وجو می‌شود (مثلاً %LOCALAPPDATA%\\Programs\\MdReader\\MdReader.exe در ویندوز)."
         }
       }
     }

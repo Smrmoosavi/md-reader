@@ -166,6 +166,8 @@ jobs:
             **مک:** `MdReader-osx-arm64.dmg` (Apple Silicon) یا `MdReader-osx-x64.dmg` (Intel) را باز کنید و `MdReader.app` را به پوشه‌ی Applications بکشید. اگر فایل `.dmg` موجود نبود، آرشیوهای `.tar.gz` همان `MdReader.app` را دارند: باز کنید و برنامه را به Applications بکشید.
 
             **اندروید:** فایل `com.smrmoosavi.mdreader-Signed.apk` روی گوشی اندروید ۷ (API 24) و بالاتر نصب می‌شود؛ برای نصب باید «نصب از منابع نامشخص» را برای مرورگر یا فایل‌منیجر اجازه بدهید.
+
+            **افزونهٔ VS Code:** فایل `mdreader-*.vsix` را با `code --install-extension mdreader-*.vsix` یا از منوی Extensions → Install from VSIX نصب کنید. جزئیات در `vscode-extension/README.md`.
           files: MdReader-win-x64.zip
           generate_release_notes: true
 
@@ -326,3 +328,32 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: Installer/dist/MdReaderSetup.exe
+
+  # The VS Code extension is plain JavaScript with no dependencies, so vsce only packs the
+  # folder into a .vsix. Its version comes from vscode-extension/package.json, not the app.
+  vscode-extension:
+    name: vscode-extension
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Package VSIX
+        working-directory: vscode-extension
+        run: npx --yes @vscode/vsce@4 package --no-dependencies
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MdReader-vscode
+          path: vscode-extension/*.vsix
+          if-no-files-found: error
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: vscode-extension/*.vsix

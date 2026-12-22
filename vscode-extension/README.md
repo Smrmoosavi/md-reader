@@ -25,14 +25,18 @@
 |---|---|---|
 | `mdreader.direction` | `auto` | جهت پیش‌فرض پیش‌نمایش |
 | `mdreader.fontFamily` | `Vazirmatn, "Segoe UI", Tahoma, …` | قلم متن پیش‌نمایش |
-| `mdreader.executablePath` | خالی | مسیر `MdReader.exe` برای دستور باز کردن در برنامه |
+| `mdreader.executablePath` | خالی | مسیر برنامه برای دستور «Open in MD Reader»؛ اگر خالی باشد، مسیر پیش‌فرض نصب پیدا می‌شود |
 
 ## نصب
 
 ```bash
-code --install-extension mdreader-0.1.0.vsix
+code --install-extension mdreader-0.1.1.vsix
 ```
 
 یا در VS Code: پنل Extensions → منوی `…` → **Install from VSIX…**
 
-مسیر پیش‌فرض برنامه در ویندوز: `%LOCALAPPDATA%\Programs\MdReader\MdReader.exe`
+اگر `mdreader.executablePath` خالی باشد، افزونه این مسیرها را به ترتیب امتحان می‌کند:
+
+- ویندوز: `%LOCALAPPDATA%\Programs\MdReader\MdReader.exe`، سپس `%ProgramFiles%\MdReader\MdReader.exe`
+- مک: `/Applications/MdReader.app` و `~/Applications/MdReader.app`
+- لینوکس: `/opt/mdreader/MdReader`، `/usr/bin/mdreader`، `~/.local/bin/MdReader`

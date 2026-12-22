@@ -6,6 +6,7 @@
 // always matches what VS Code already understands.
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
 const vscode = require('vscode');
@@ -50,7 +51,52 @@ function markdownDocument() {
     return editor.document;
 }
 
-/** Hands the file to the desktop app. The path is a setting because the app can live anywhere. */
+/** Expands %VAR% on Windows and a leading ~ so the setting accepts the paths the docs show. */
+function expandPath(value) {
+    let result = value;
+
+    if (process.platform === 'win32') {
+        result = result.replace(/%([^%]+)%/g, (match, name) => process.env[name] ?? match);
+    }
+
+    if (result === '~' || result.startsWith('~/') || result.startsWith('~\\')) {
+        result = path.join(os.homedir(), result.slice(1));
+    }
+
+    return result;
+}
+
+/** Install locations the packages use, searched when mdreader.executablePath is empty. */
+function defaultExecutables() {
+    const home = os.homedir();
+
+    if (process.platform === 'win32') {
+        const local = process.env.LOCALAPPDATA || path.join(home, 'AppData', 'Local');
+        const programFiles = process.env.ProgramFiles || 'C:\\Program Files';
+        const programFilesX86 = process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)';
+
+        return [
+            path.join(local, 'Programs', 'MdReader', 'MdReader.exe'),
+            path.join(programFiles, 'MdReader', 'MdReader.exe'),
+            path.join(programFilesX86, 'MdReader', 'MdReader.exe'),
+        ];
+    }
+
+    if (process.platform === 'darwin') {
+        return [
+            '/Applications/MdReader.app/Contents/MacOS/MdReader',
+            path.join(home, 'Applications', 'MdReader.app', 'Contents', 'MacOS', 'MdReader'),
+        ];
+    }
+
+    return [
+        '/opt/mdreader/MdReader',
+        '/usr/bin/mdreader',
+        path.join(home, '.local', 'bin', 'MdReader'),
+    ];
+}
+
+/** Hands the file to the desktop app. The setting wins; otherwise the default install path is used. */
 function openInApp(document) {
     if (!document) {
         return;
@@ -61,17 +107,24 @@ function openInApp(document) {
         return;
     }
 
-    const executable = String(vscode.workspace.getConfiguration('mdreader').get('executablePath', '')).trim();
+    const configured = String(vscode.workspace.getConfiguration('mdreader').get('executablePath', '') || '').trim();
+    let executable;
 
-    if (!executable) {
-        vscode.window.showWarningMessage(
-            'MD Reader: مسیر برنامه را در تنظیمات «mdreader.executablePath» بگذارید تا فایل در آن باز شود.');
-        return;
-    }
+    if (configured) {
+        executable = expandPath(configured);
 
-    if (!fs.existsSync(executable)) {
-        vscode.window.showErrorMessage(`MD Reader: فایل اجرایی پیدا نشد: ${executable}`);
-        return;
+        if (!fs.existsSync(executable)) {
+            vscode.window.showErrorMessage(`MD Reader: فایل اجرایی پیدا نشد: ${executable}`);
+            return;
+        }
+    } else {
+        executable = defaultExecutables().find((candidate) => fs.existsSync(candidate));
+
+        if (!executable) {
+            vscode.window.showWarningMessage(
+                'MD Reader: برنامه در مسیر پیش‌فرض نصب پیدا نشد. آن را نصب کنید یا مسیر «mdreader.executablePath» را در تنظیمات بگذارید.');
+            return;
+        }
     }
 
     try {
