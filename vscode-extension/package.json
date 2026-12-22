@@ -2,7 +2,7 @@
   "name": "mdreader",
   "displayName": "MD Reader",
   "description": "پیش‌نمایش راست‌به‌چپ مارک‌داون در VS Code و باز کردن فایل در برنامهٔ MD Reader",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "publisher": "smrmoosavi",
   "repository": {
     "type": "git",
@@ -42,6 +42,11 @@
       {
         "command": "mdreader.cycleDirection",
         "title": "Cycle Preview Direction",
+        "category": "MD Reader"
+      },
+      {
+        "command": "mdreader.showVersion",
+        "title": "Show Version and Check for Updates",
         "category": "MD Reader"
       }
     ],

@@ -18,6 +18,7 @@
 | `MD Reader: Open Preview` | `Ctrl + Alt + M` | پیش‌نمایش فایل Markdown فعال |
 | `MD Reader: Open in MD Reader` | — | باز کردن فایل در اپ دسکتاپ |
 | `MD Reader: Cycle Preview Direction` | — | چرخش جهت پیش‌نمایش |
+| `MD Reader: Show Version and Check for Updates` | — | نمایش نسخهٔ نصب‌شده و بررسی نسخهٔ جدید افزونه |
 
 ## تنظیمات
 
@@ -30,10 +31,14 @@
 ## نصب
 
 ```bash
-code --install-extension mdreader-0.1.1.vsix
+code --install-extension mdreader-0.2.0.vsix
 ```
 
 یا در VS Code: پنل Extensions → منوی `…` → **Install from VSIX…**
+
+## به‌روزرسانی
+
+برای دیدن نسخهٔ نصب‌شده و بررسی نسخهٔ جدید، در Command Palette دستور **MD Reader: Show Version and Check for Updates** را اجرا کنید. اگر نسخهٔ تازه‌تری روی GitHub باشد، پیام نسخهٔ جدید و دکمهٔ **باز کردن صفحهٔ ریلیزها** را می‌بینید. برای نصب، فایل `mdreader-<version>.vsix` را از آن صفحه بگیرید و یکی از دو راه نصب بالا را دوباره انجام دهید. VS Code افزونه را جایگزین نسخهٔ قبلی می‌کند.
 
 اگر `mdreader.executablePath` خالی باشد، افزونه این مسیرها را به ترتیب امتحان می‌کند:
 

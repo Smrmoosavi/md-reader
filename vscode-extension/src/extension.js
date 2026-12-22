@@ -6,24 +6,30 @@
 // always matches what VS Code already understands.
 
 const fs = require('fs');
+const https = require('https');
 const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
 const vscode = require('vscode');
 
 const MARKDOWN_EXTENSION_ID = 'vscode.markdown-language-features';
+const RELEASES_URL = 'https://github.com/Smrmoosavi/md-reader/releases';
+const LATEST_RELEASE_URL = 'https://api.github.com/repos/Smrmoosavi/md-reader/releases/latest';
 const DIRECTIONS = ['auto', 'rtl', 'ltr'];
 const UPDATE_DELAY = 350;
+let extensionContext;
 
 let preview;
 
 function activate(context) {
     preview = new Preview(context);
+    extensionContext = context;
 
     context.subscriptions.push(
         vscode.commands.registerCommand('mdreader.preview', () => preview.show(markdownDocument())),
         vscode.commands.registerCommand('mdreader.openInApp', () => openInApp(markdownDocument())),
         vscode.commands.registerCommand('mdreader.cycleDirection', () => preview.cycleDirection()),
+        vscode.commands.registerCommand('mdreader.showVersion', () => showVersion()),
         vscode.workspace.onDidChangeTextDocument((event) => preview.textChanged(event.document)),
         vscode.workspace.onDidCloseTextDocument((document) => preview.documentClosed(document)),
         vscode.workspace.onDidChangeConfiguration((event) => {
@@ -134,6 +140,101 @@ function openInApp(document) {
     } catch (error) {
         vscode.window.showErrorMessage(`MD Reader: ${error.message}`);
     }
+}
+
+/** Fetches the newest GitHub release so the version command can compare the extension with it. */
+function fetchLatestRelease() {
+    return new Promise((resolve, reject) => {
+        const request = https.get(LATEST_RELEASE_URL, {
+            headers: { 'User-Agent': 'mdreader-vscode', Accept: 'application/vnd.github+json' },
+            timeout: 6000,
+        }, (response) => {
+            if (response.statusCode !== 200) {
+                response.resume();
+                reject(new Error(`HTTP ${response.statusCode}`));
+                return;
+            }
+
+            let body = '';
+            response.setEncoding('utf8');
+            response.on('data', (chunk) => { body += chunk; });
+            response.on('end', () => {
+                try {
+                    resolve(JSON.parse(body));
+                } catch (error) {
+                    reject(error);
+                }
+            });
+        });
+
+        request.on('timeout', () => request.destroy(new Error('timeout')));
+        request.on('error', reject);
+    });
+}
+
+/** Compares dotted versions like 0.10.0 and 0.2.1; missing parts count as zero. */
+function compareVersions(a, b) {
+    const left = String(a).split('.').map((part) => parseInt(part, 10) || 0);
+    const right = String(b).split('.').map((part) => parseInt(part, 10) || 0);
+
+    for (let index = 0; index < Math.max(left.length, right.length); index += 1) {
+        const difference = (left[index] || 0) - (right[index] || 0);
+
+        if (difference !== 0) {
+            return difference > 0 ? 1 : -1;
+        }
+    }
+
+    return 0;
+}
+
+/** Shows the installed version and points to the release page when a newer .vsix exists. */
+async function showVersion() {
+    const current = extensionContext?.extension?.packageJSON?.version ?? '?';
+    let release;
+
+    try {
+        release = await fetchLatestRelease();
+    } catch {
+        const choice = await vscode.window.showInformationMessage(
+            `MD Reader: نسخهٔ نصب‌شدهٔ افزونه ${current} است. بررسی به‌روزرسانی ممکن نشد؛ اتصال به GitHub برقرار نشد.`,
+            'باز کردن صفحهٔ ریلیزها');
+
+        if (choice) {
+            vscode.env.openExternal(vscode.Uri.parse(RELEASES_URL));
+        }
+
+        return;
+    }
+
+    const asset = (release.assets || []).find((item) => /^mdreader-.*\.vsix$/i.test(item.name));
+    const latest = asset ? asset.name.replace(/^mdreader-/i, '').replace(/\.vsix$/i, '') : undefined;
+
+    if (latest && compareVersions(latest, current) > 0) {
+        const choice = await vscode.window.showInformationMessage(
+            `MD Reader: نسخهٔ جدید افزونه ${latest} موجود است (نسخهٔ نصب‌شده: ${current}).`,
+            'باز کردن صفحهٔ ریلیزها');
+
+        if (choice) {
+            vscode.env.openExternal(vscode.Uri.parse(release.html_url || RELEASES_URL));
+        }
+
+        return;
+    }
+
+    if (!latest) {
+        vscode.window.showInformationMessage(
+            `MD Reader: نسخهٔ نصب‌شدهٔ افزونه ${current} است. آخرین ریلیز فایل .vsix ندارد.`,
+            'باز کردن صفحهٔ ریلیزها').then((choice) => {
+            if (choice) {
+                vscode.env.openExternal(vscode.Uri.parse(RELEASES_URL));
+            }
+        });
+        return;
+    }
+
+    vscode.window.showInformationMessage(
+        `MD Reader: افزونه به‌روز است (نسخهٔ ${current}، آخرین ریلیز ${latest}).`);
 }
 
 /** The renderer that ships with VS Code; the preview reuses it instead of bundling Markdown. */
